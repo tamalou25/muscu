@@ -94,6 +94,68 @@ const scenarios = {
   },
 
 
+  async ecrans(browser) {
+    const { ctx, page, erreurs } = await nouveauContexte(browser);
+    await questionnaire(page);
+    // Semaine 1 faite (2 séances par exercice) → semaine 2
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v2'));
+      const jour = (n) => new Date(Date.now() - n * 86400000).toISOString();
+      d.programme.seances.forEach((s, k) => {
+        for (const [n, poids] of [[12 - k, 20], [5 - k, 22]]) {
+          d.seances.push({ id: 's' + k + n, date: jour(n), type: s.cle, programme: { cycle: 1, semaine: 1 },
+            exercices: s.exercices.map((exId) => ({ exId, test: false, rir: 1, series: [{ poids, reps: 12 }, { poids, reps: 12 }, { poids, reps: 12 }] })) });
+        }
+      });
+      d.programme.semaine = 2; d.programme.index = 0;
+      localStorage.setItem('muscu.v2', JSON.stringify(d));
+    });
+    await page.reload();
+    const accueil = page.locator('[data-ecran="accueil"]');
+    await accueil.getByText('Semaine 2 sur 4', { exact: false }).first().waitFor();
+    assert.match(await accueil.innerText(), /3 × 10\+? · \d+(,5)? kg/);
+    assert.equal(await accueil.getByText('Séance test').count(), 0);
+
+    // Exercices : muscles → liste → fiche avec courbe
+    await page.getByRole('link', { name: 'Exercices' }).click();
+    await page.locator('[data-ecran="exercices"]').waitFor();
+    await page.getByRole('link', { name: /Pectoraux/ }).click();
+    await page.locator('[data-ecran="exercices"] [data-exercice]').first().waitFor();
+
+    // Progrès : volume, records → fiche avec courbe
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    const progres = page.locator('[data-ecran="progres"]');
+    await progres.locator('svg.barres').waitFor();
+    await progres.locator('[data-record]').first().click();
+    await page.locator('[data-ecran="fiche"] svg.courbe').waitFor();
+
+    // Historique : suppression puis « Annuler »
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    await progres.locator('[data-historique]').first().waitFor();
+    const avant = await progres.locator('[data-historique]').count();
+    await progres.locator('[data-historique]').first().click();
+    await page.locator('[data-ecran="detail"]').waitFor();
+    await page.getByRole('button', { name: 'Supprimer la séance' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await progres.waitFor();
+    await page.waitForTimeout(200);
+    assert.equal(await progres.locator('[data-historique]').count(), avant);
+
+    // Réglages : export puis import du même fichier
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    await page.locator('[data-ecran="reglages"]').waitFor();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Exporter/ }).click()]);
+    const fichier = path.join(require('os').tmpdir(), 'muscu-export.json');
+    await dl.saveAs(fichier);
+    await page.locator('input[type="file"]').setInputFiles(fichier);
+    await page.getByRole('dialog').getByRole('button', { name: 'Importer' }).click();
+    await page.getByText('Import réussi').waitFor();
+    assert.equal(await page.locator('input[type="file"]').inputValue(), '');
+    await ctx.close();
+    assert.deepEqual(erreurs, []);
+  },
+
   async questionnaire(browser) {
     const { page, erreurs } = await nouveauContexte(browser);
     // « Suivant » bloqué tant que le nombre de jours cochés ne correspond pas

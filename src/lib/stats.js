@@ -1,0 +1,63 @@
+// Calculs pour les écrans Progrès et Fiche (fonctions pures).
+import { modeReps, e1rmExo, seancesDe, exoDans, record } from './moteur/e1rm.js';
+
+const lundiDe = (date) => {
+  const l = new Date(date);
+  l.setHours(0, 0, 0, 0);
+  l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
+  return l;
+};
+
+const volumeSeance = (s) => s.exercices.reduce((t, x) => t + x.series.reduce((u, r) => u + r.poids * r.reps, 0), 0);
+
+/** Volume (kg × reps) des `n` dernières semaines (lundi → dimanche), la plus ancienne d'abord. */
+export function volumeParSemaine(seances, maintenant = new Date(), n = 8) {
+  const courant = lundiDe(maintenant);
+  const semaines = Array.from({ length: n }, (_, i) => {
+    const debut = new Date(courant);
+    debut.setDate(debut.getDate() - 7 * (n - 1 - i));
+    return { debut, volume: 0, seances: 0 };
+  });
+  for (const s of seances) {
+    const l = lundiDe(s.date).getTime();
+    const w = semaines.find((x) => x.debut.getTime() === l);
+    if (w) { w.volume += volumeSeance(s); w.seances += 1; }
+  }
+  return semaines;
+}
+
+/** Points de la courbe d'un exercice : max estimé (kg) ou reps max (poids du corps), du plus ancien au plus récent. */
+export function pointsCourbe(seances, ex) {
+  return seancesDe(seances, ex.id).reverse().map((s) => {
+    const x = exoDans(s, ex.id);
+    const valeur = modeReps(ex) ? Math.max(...x.series.map((r) => r.reps)) : e1rmExo(x);
+    return { date: s.date, valeur };
+  }).filter((p) => p.valeur !== null);
+}
+
+/** Record de chaque exercice travaillé, le plus récemment travaillé en premier. */
+export function listeRecords(seances, parId) {
+  const vus = new Map();
+  for (const s of [...seances].sort((a, b) => b.date.localeCompare(a.date))) {
+    for (const x of s.exercices) if (!vus.has(x.exId) && parId.has(x.exId) && x.series.length) vus.set(x.exId, s.date);
+  }
+  return [...vus].map(([exId, date]) => {
+    const ex = parId.get(exId);
+    return { exId, date, valeur: record(seances, exId, ex), enReps: modeReps(ex) };
+  }).filter((r) => r.valeur !== null);
+}
+
+/** Retire une séance ; renvoie de quoi la remettre (« Annuler »). */
+export function supprimerSeance(d, id) {
+  const i = d.seances.findIndex((s) => s.id === id);
+  if (i < 0) return null;
+  const [seance] = d.seances.splice(i, 1);
+  return { seance, i };
+}
+
+export function restaurerSeance(d, retire) {
+  if (!retire || d.seances.some((s) => s.id === retire.seance.id)) return;
+  d.seances.splice(Math.min(retire.i, d.seances.length), 0, retire.seance);
+}
+
+export { volumeSeance };
