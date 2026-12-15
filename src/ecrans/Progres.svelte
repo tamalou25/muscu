@@ -38,7 +38,7 @@
     const pts = principal.points.filter((p) => new Date(p.date).getTime() >= limite);
     return pts.length >= 2 ? pts : principal.points.slice(-2);
   });
-  const evolution = $derived(pointsPeriode.length >= 2 ? Math.round((pointsPeriode.at(-1).valeur / pointsPeriode[0].valeur - 1) * 100) : 0);
+  const evolution = $derived(pointsPeriode.length >= 2 && pointsPeriode[0].valeur > 0 ? Math.round((pointsPeriode.at(-1).valeur / pointsPeriode[0].valeur - 1) * 100) : 0);
 
   // Silhouette : séries par semaine sur 4 semaines
   const NIV = ['var(--corps-muscle)', 'var(--niv-1)', 'var(--niv-2)', 'var(--niv-3)', 'var(--niv-4)', 'var(--niv-5)'];
