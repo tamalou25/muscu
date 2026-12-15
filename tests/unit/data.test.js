@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { EXERCISES } from '../data/exercises.js';
-import { MUSCLES, MATERIEL } from '../data/referentiel.js';
+import { EXERCISES } from '../../src/data/exercises.js';
+import { MUSCLES, MATERIEL } from '../../src/data/referentiel.js';
 
 const muscleKeys = new Set(MUSCLES.map(m => m.key));
 const materielKeys = new Set(MATERIEL.map(m => m.key));

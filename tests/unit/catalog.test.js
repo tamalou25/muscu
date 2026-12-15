@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { isFaisable, parMuscle, MUSCLES, MATERIEL } from '../src/catalog.js';
-import { EXERCISES } from '../data/exercises.js';
+import { isFaisable, parMuscle, MUSCLES, MATERIEL } from '../../src/lib/catalog.js';
+import { EXERCISES } from '../../src/data/exercises.js';
 
 test('poids du corps toujours faisable, même sans matériel coché', () => {
   assert.equal(isFaisable({ materiel: ['corps'] }, new Set()), true);

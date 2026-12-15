@@ -3,25 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#F4F4F1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Muscu</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="/muscu/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/muscu/icons/icon-192.png">
 </head>
 <body>
-  <header class="topbar"><h1 id="titre">Muscu</h1></header>
-  <main id="vue"></main>
-  <nav class="onglets">
-    <button data-onglet="exercices">💪<span>Exercices</span></button>
-    <button data-onglet="seance">🏋️<span>Séance</span></button>
-    <button data-onglet="historique">📈<span>Historique</span></button>
-    <button data-onglet="reglages">⚙️<span>Réglages</span></button>
-  </nav>
-  <script type="module" src="src/ui/app.js"></script>
-  <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-  </script>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
