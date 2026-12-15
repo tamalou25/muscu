@@ -24,9 +24,19 @@ function texteDernier(seances, exId) {
 /* ---------- Minuteur de repos (hors de la vue, survit aux re-rendus) ---------- */
 let minuteur = null;
 
+// Un seul AudioContext, débloqué lors d'un appui (iPhone : le son créé dans un minuteur est muet sinon)
+let audio = null;
+function debloquerSon() {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+  } catch { /* pas de son possible */ }
+}
+
 function bip() {
   try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const ac = audio;
+    if (!ac) return;
     const o = ac.createOscillator();
     o.frequency.value = 880;
     o.connect(ac.destination);
@@ -99,6 +109,9 @@ function vueChoix(ctx) {
 function vueActive(ctx) {
   const { store, vue } = ctx;
   const b = store.getBrouillon();
+  // Exercice disparu de la base (mise à jour de l'appli) : on le retire du brouillon
+  const connus = b.exercices.filter((x) => PAR_ID.has(x.exId));
+  if (connus.length !== b.exercices.length) { b.exercices = connus; store.setBrouillon(b); }
   const seances = store.getSeances();
   const dispo = new Set(store.getMateriel());
   const sauver = () => store.setBrouillon(b);
@@ -152,8 +165,18 @@ function vueActive(ctx) {
       const s = x.series[Number(ligne.dataset.j)];
       const ip = ligne.querySelector('.poids');
       const ir = ligne.querySelector('.reps');
-      ip.onchange = () => { s.poids = ip.value; sauver(); };
-      ir.onchange = () => { s.reps = ir.value; sauver(); };
+      // Une série validée puis modifiée en valeur invalide repasse en « non validée »
+      const modif = () => {
+        s.poids = ip.value;
+        s.reps = ir.value;
+        if (s.fait && (parsePoids(s.poids) === null || parseReps(s.reps) === null)) {
+          s.fait = false;
+          ligne.dataset.fait = 'false';
+        }
+        sauver();
+      };
+      ip.oninput = modif;
+      ir.oninput = modif;
       ligne.querySelector('.valider').onclick = () => {
         if (s.fait) { s.fait = false; ligne.dataset.fait = 'false'; sauver(); return; }
         const p = parsePoids(ip.value);
@@ -172,6 +195,7 @@ function vueActive(ctx) {
           if (l2) l2.querySelector('.poids').value = s.poids;
         }
         sauver();
+        debloquerSon();
         lancerMinuteur(store.getReglages().repos);
       };
     });
@@ -216,7 +240,10 @@ function vueActive(ctx) {
     const exercices = b.exercices
       .map((x) => ({
         exId: x.exId,
-        series: x.series.filter((s) => s.fait).map((s) => ({ poids: parsePoids(s.poids), reps: parseReps(s.reps) })),
+        series: x.series
+          .filter((s) => s.fait)
+          .map((s) => ({ poids: parsePoids(s.poids), reps: parseReps(s.reps) }))
+          .filter((s) => s.poids !== null && s.reps !== null),
       }))
       .filter((x) => x.series.length > 0);
     if (exercices.length === 0) { ctx.toast('Aucune série validée (bouton ✓)'); return; }

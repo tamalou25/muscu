@@ -8,7 +8,7 @@ const FICHIERS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -19,8 +19,30 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Réseau d'abord (toujours la dernière version en ligne), cache en secours (hors ligne / réseau lent).
+const DELAI_RESEAU_MS = 3000;
+
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // photos : réseau direct, pas de copie
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request)));
+  if (url.origin !== location.origin || e.request.method !== 'GET') return; // photos : réseau direct, pas de copie
+  e.respondWith(reseauPuisCache(e.request));
 });
+
+async function reseauPuisCache(req) {
+  const cache = await caches.open(CACHE);
+  const depuisReseau = fetch(req, { cache: 'no-cache' }).then((rep) => {
+    if (rep.ok) cache.put(req, rep.clone());
+    return rep;
+  });
+  depuisReseau.catch(() => {}); // évite une erreur non gérée quand le cache a répondu
+  let minuterie;
+  const trop_long = new Promise((_, rejeter) => { minuterie = setTimeout(() => rejeter(new Error('lent')), DELAI_RESEAU_MS); });
+  try {
+    return await Promise.race([depuisReseau, trop_long]);
+  } catch {
+    const enCache = await caches.match(req, { ignoreSearch: true });
+    return enCache ?? depuisReseau;
+  } finally {
+    clearTimeout(minuterie);
+  }
+}

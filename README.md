@@ -12,3 +12,7 @@ Appli de musculation perso : exercices par muscle (filtrés selon ton matériel)
 npm test                       # tests unitaires (node --test)
 python3 -m http.server 8000    # puis http://localhost:8000
 ```
+
+## Mises à jour
+
+Le service worker charge toujours la dernière version quand le réseau répond (délai max 3 s), sinon il sert la copie en cache. Si tu ajoutes un fichier JS, ajoute-le aussi dans `FICHIERS` (`sw.js`) : un test le vérifie.

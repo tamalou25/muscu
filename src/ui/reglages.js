@@ -58,7 +58,7 @@ export function vueReglages(ctx) {
     a.href = URL.createObjectURL(blob);
     a.download = `muscu-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000); // révoquer tout de suite annule le téléchargement sur certains navigateurs
   };
 
   vue.querySelector('#importer').onchange = async (e) => {

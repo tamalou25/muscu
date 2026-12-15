@@ -46,6 +46,15 @@ const assert = require('assert/strict');
     await s2.locator('button.valider').click();
     assert.notEqual(await s2.getAttribute('data-fait'), 'true');
 
+    // 2b. Une série validée puis vidée n'est plus validée (C1)
+    const s3 = page.locator('.ex-seance').nth(2).locator('.serie').first();
+    await s3.locator('input.poids').fill('10');
+    await s3.locator('input.reps').fill('10');
+    await s3.locator('button.valider').click();
+    assert.equal(await s3.getAttribute('data-fait'), 'true');
+    await s3.locator('input.poids').fill('');
+    assert.equal(await s3.getAttribute('data-fait'), 'false');
+
     // 3. La séance survit à un rechargement
     await page.reload();
     await page.locator('nav [data-onglet="seance"]').click();
@@ -55,6 +64,12 @@ const assert = require('assert/strict');
     await page.getByRole('button', { name: 'Terminer la séance' }).click();
     await page.locator('.seance-item').first().waitFor();
     assert.equal(await page.locator('.seance-item').count(), 1);
+
+    // 4b. Aucune série invalide enregistrée ; l'export se réimporte
+    const export1 = await page.evaluate(() => localStorage.getItem('muscu.v1'));
+    for (const se of JSON.parse(export1).seances) for (const x of se.exercices) for (const r of x.series) {
+      assert.equal(typeof r.poids, 'number'); assert.equal(typeof r.reps, 'number');
+    }
 
     // 5. Suggestion sur la fiche : 22,5 kg
     await page.goto(`http://localhost:8124/#exercice/${exId}`);
@@ -69,6 +84,16 @@ const assert = require('assert/strict');
     await page.locator('.seance-item').first().waitFor({ timeout: 5000 });
     assert.equal(await page.locator('.seance-item').count(), 1);
     await ctx.setOffline(false);
+
+    // 7. Brouillon avec un exercice inconnu : l'appli s'ouvre quand même (I1)
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v1'));
+      d.brouillon = { type: 'A', debut: new Date().toISOString(), exercices: [{ exId: 'exo-supprime', series: [{ poids: '10', reps: '10', fait: true }] }, { exId: 'pompes', series: [{ poids: '0', reps: '', fait: false }] }] };
+      localStorage.setItem('muscu.v1', JSON.stringify(d));
+    });
+    await page.goto('http://localhost:8124/#seance');
+    await page.locator('.ex-seance').first().waitFor({ timeout: 5000 });
+    assert.equal(await page.locator('.ex-seance').count(), 1);
 
     assert.deepEqual(erreurs, []);
     console.log('E2E OK');
