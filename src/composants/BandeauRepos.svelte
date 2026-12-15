@@ -10,6 +10,8 @@
 
 <script>
   import { fly } from 'svelte/transition';
+  import { backOut } from 'svelte/easing';
+  import { duree } from '../lib/mouvement.js';
   import { bip, vibrer } from '../lib/son.js';
 
   let maintenant = $state(Date.now());
@@ -31,7 +33,7 @@
 </script>
 
 {#if repos.actif}
-  <div class="bandeau" role="timer" aria-label="Repos" transition:fly={{ y: 120, duration: 240 }}>
+  <div class="bandeau" role="timer" aria-label="Repos" transition:fly={{ y: 120, duration: duree(300), easing: backOut }}>
     <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
       <circle cx="22" cy="22" r="18" fill="none" stroke="var(--sombre-2)" stroke-width="4" />
       <circle cx="22" cy="22" r="18" fill="none" stroke="var(--accent-clair)" stroke-width="4" stroke-linecap="round"
@@ -47,11 +49,12 @@
 {/if}
 
 <style>
-  .bandeau { position: fixed; left: 16px; right: 16px; bottom: calc(16px + var(--bas)); max-width: 528px; margin: 0 auto; z-index: 50; background: var(--sombre); color: #fff; border-radius: 22px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); }
+  .bandeau { position: fixed; left: var(--e-4); right: var(--e-4); bottom: calc(var(--e-4) + var(--bas)); max-width: 528px; margin: 0 auto; z-index: 50; background: var(--sombre); color: #fff; border-radius: var(--r-tuile); padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4); display: flex; align-items: center; gap: var(--e-3); box-shadow: var(--ombre-haute); }
   .texte { flex: 1; display: flex; flex-direction: column; }
-  .etiquette { font-size: 12px; color: var(--sur-sombre); font-weight: 700; }
-  .temps { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  button { min-height: 46px; border: 0; border-radius: 14px; font-weight: 800; font-size: 15px; padding: 0 14px; }
+  .etiquette { font-size: var(--t-legende); color: var(--sur-sombre); font-weight: var(--g-fort); }
+  .temps { font-size: 26px; font-weight: var(--g-noir); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
+  button { min-height: 46px; border: 0; border-radius: var(--r-champ); font-weight: var(--g-noir); font-size: var(--t-corps); padding: 0 14px; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  button:active { transform: scale(.94); }
   .plus { background: var(--sombre-2); color: #fff; }
-  .passer { background: #fff; color: var(--encre); padding: 0 18px; }
+  .passer { background: #fff; color: #121417; padding: 0 18px; }
 </style>

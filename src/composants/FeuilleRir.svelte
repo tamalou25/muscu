@@ -19,10 +19,10 @@
 </Feuille>
 
 <style>
-  .aide { margin: -8px 0 16px; color: var(--doux); font-size: 14px; }
-  .choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  button { min-height: 84px; border-radius: 18px; border: 1.5px solid var(--bord); background: var(--fond); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-  button:active { background: var(--accent-doux); border-color: var(--accent); }
-  strong { font-size: 20px; font-weight: 800; }
-  span { font-size: 12px; color: var(--doux); font-weight: 600; }
+  .aide { margin: calc(-1 * var(--e-2)) 0 var(--e-4); color: var(--doux); font-size: 14px; }
+  .choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
+  button { min-height: 88px; border-radius: var(--r-tuile); border: 1.5px solid var(--bord); background: var(--creux); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-1); transition: transform var(--d-rapide) var(--courbe-sortie), background-color var(--d-rapide) ease, border-color var(--d-rapide) ease; }
+  button:active { transform: var(--appui); background: var(--accent-doux); border-color: var(--accent); }
+  strong { font-size: var(--t-titre-3); font-weight: var(--g-noir); font-variant-numeric: tabular-nums; }
+  span { font-size: var(--t-legende); color: var(--doux); font-weight: var(--g-normal); }
 </style>

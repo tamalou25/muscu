@@ -16,6 +16,7 @@
 </div>
 
 <style>
-  .photo { width: var(--t); aspect-ratio: 1; flex: none; border-radius: 14px; background: #ECECE7; color: var(--pale); overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  img { width: 100%; height: 100%; object-fit: cover; }
+  .photo { width: var(--t); aspect-ratio: 1; flex: none; border-radius: var(--r-champ); background: var(--creux); color: var(--pale); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  img { width: 100%; height: 100%; object-fit: cover; animation: apparait var(--d-moyen) ease; }
+  @keyframes apparait { from { opacity: 0; } }
 </style>

@@ -1,5 +1,6 @@
 <script>
   import { slide } from 'svelte/transition';
+  import { duree } from '../lib/mouvement.js';
   import Icone from './Icone.svelte';
   import LigneSerie from './LigneSerie.svelte';
   import { texteConsigne } from '../lib/format.js';
@@ -36,7 +37,7 @@
     {/if}
     <div class="series">
       {#each x.series as s, j (j)}
-        <div transition:slide={{ duration: 180 }}>
+        <div transition:slide={{ duration: duree(200) }}>
           <LigneSerie numero={j + 1} serie={s} {sansPoids} repsVisees={visees(s)} courante={j === courante}
             onpoids={(v) => onpoids(j, v)} onreps={(v) => onreps(j, v)} onvalider={() => onvalider(j)} />
         </div>
@@ -58,21 +59,24 @@
 {/if}
 
 <style>
-  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); margin-top: 12px; display: block; width: 100%; text-align: left; border: 0; }
-  .carte-active { padding: 18px 16px 12px; border: 2px solid var(--accent); }
-  .tete { display: flex; gap: 12px; align-items: flex-start; }
-  .numero { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; }
-  .titre { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  h2 { font-size: 20px; font-weight: 800; line-height: 1.2; }
-  .consigne { font-size: 14px; color: var(--doux); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .badge { align-self: flex-start; display: inline-flex; gap: 4px; align-items: center; font-size: 12.5px; font-weight: 800; color: var(--accent); background: var(--accent-doux); border-radius: 999px; padding: 4px 10px; }
-  .info { color: var(--pale); padding: 4px; }
-  .aide { margin: 12px 0 4px; font-size: 13.5px; color: var(--doux); line-height: 1.45; }
-  .series { margin-top: 8px; }
-  .ajouter { margin-top: 4px; width: 100%; min-height: 44px; background: none; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .repliee { padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: var(--pale); min-height: 64px; }
-  .repliee .numero { background: var(--fond); color: var(--doux); }
-  .repliee .numero.ok { background: var(--accent); color: #fff; }
-  .repliee strong { color: var(--encre); font-size: 15.5px; font-weight: 700; }
+  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); margin-top: var(--e-3); display: block; width: 100%; text-align: left; border: 0; color: inherit; }
+  .carte-active { padding: 18px var(--e-4) var(--e-3); box-shadow: 0 0 0 2px var(--accent), var(--ombre); animation: entree var(--d-moyen) var(--courbe-sortie); }
+  @keyframes entree { from { transform: scale(.985); opacity: .6; } }
+  .tete { display: flex; gap: var(--e-3); align-items: flex-start; }
+  .numero { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--accent); color: var(--sur-accent); font-weight: var(--g-noir); font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background-color var(--d-moyen) ease; }
+  .titre { flex: 1; display: flex; flex-direction: column; gap: var(--e-1); min-width: 0; }
+  h2 { font-size: var(--t-titre-3); font-weight: var(--g-noir); line-height: 1.2; }
+  .consigne { font-size: 14px; color: var(--doux); font-weight: var(--g-normal); font-variant-numeric: tabular-nums; }
+  .badge { align-self: flex-start; display: inline-flex; gap: var(--e-1); align-items: center; font-size: 12.5px; font-weight: var(--g-noir); color: var(--accent-fort); background: var(--accent-doux); border-radius: var(--r-pilule); padding: var(--e-1) 10px; }
+  .info { color: var(--pale); padding: var(--e-1); border-radius: 50%; }
+  .aide { margin: var(--e-3) 0 var(--e-1); font-size: var(--t-petit); color: var(--doux); line-height: 1.45; }
+  .series { margin-top: var(--e-2); }
+  .ajouter { margin-top: var(--e-1); width: 100%; min-height: 44px; background: none; border: 0; border-radius: var(--r-champ); color: var(--accent); font-weight: var(--g-fort); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background-color var(--d-rapide) ease; }
+  .ajouter:active { background: var(--accent-doux); }
+  .repliee { padding: 14px var(--e-4); display: flex; align-items: center; gap: var(--e-3); color: var(--pale); min-height: 64px; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .repliee:active { transform: var(--appui); }
+  .repliee .numero { background: var(--creux); color: var(--doux); }
+  .repliee .numero.ok { background: var(--ok); color: var(--carte); }
+  .repliee strong { color: var(--encre); font-size: 15.5px; font-weight: var(--g-fort); }
   .repliee.fini strong { color: var(--doux); }
 </style>

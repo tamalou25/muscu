@@ -14,9 +14,10 @@
 </header>
 
 <style>
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header { display: flex; align-items: center; gap: var(--e-3); margin-bottom: var(--e-5); }
   div { flex: 1; min-width: 0; }
-  p { margin: 0; font-size: 13px; font-weight: 700; color: var(--doux); }
-  h1 { font-size: 24px; font-weight: 800; line-height: 1.2; }
-  .rond { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--carte); box-shadow: var(--ombre); color: var(--encre); display: flex; align-items: center; justify-content: center; }
+  p { margin: 0; font-size: var(--t-petit); font-weight: var(--g-fort); color: var(--doux); }
+  h1 { font-size: var(--t-titre-2); font-weight: var(--g-noir); line-height: 1.15; }
+  .rond { width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--carte); box-shadow: var(--ombre); color: var(--encre); display: flex; align-items: center; justify-content: center; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .rond:active { transform: scale(.92); }
 </style>

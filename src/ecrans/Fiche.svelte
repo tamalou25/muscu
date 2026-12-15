@@ -80,16 +80,17 @@
   .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
   .puce { font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--carte); border: 1.5px solid var(--bord); }
   .puce.douce { background: transparent; color: var(--doux); }
-  .puce.alerte { color: var(--danger); border-color: #F1C7C3; }
-  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: 12px; }
+  .puce.alerte { color: var(--danger); border-color: var(--danger-bord); }
+  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: 12px; animation: monte var(--d-moyen) var(--courbe-sortie) both; }
+  @keyframes monte { from { opacity: 0; transform: translateY(8px); } }
   h2 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
   ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.45; }
   li::marker { color: var(--accent); font-weight: 800; }
   .titre-stats { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .record { font-size: 12.5px; font-weight: 800; color: var(--accent); background: var(--accent-doux); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .record { font-size: 12.5px; font-weight: 800; color: var(--record); background: var(--record-doux); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .note { margin: 10px 0 0; font-size: 13.5px; color: var(--doux); }
-  .vide { margin: 0; color: var(--doux); font-size: 14px; }
-  .hist { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #EEEEE9; font-size: 14px; align-items: baseline; }
+  .vide { margin: 0; color: var(--doux); font-size: 14px; padding: 14px; background: var(--creux); border-radius: var(--r-champ); }
+  .hist { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--bord-doux); font-size: 14px; align-items: baseline; }
   .date { width: 88px; flex: none; color: var(--doux); font-weight: 600; font-size: 13px; }
   .series { font-weight: 700; font-variant-numeric: tabular-nums; }
 </style>

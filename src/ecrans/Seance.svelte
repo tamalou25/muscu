@@ -141,10 +141,11 @@
       <button class="rond" aria-label="Quitter la séance" onclick={() => (quitter = true)}><Icone nom="croix" /></button>
       <div class="titre">
         <strong>{b.nom}</strong>
-        <span>Semaine {b.programme.semaine} · Cycle {b.programme.cycle}</span>
+        <span>Cycle {b.programme.cycle}, semaine {b.programme.semaine}</span>
       </div>
       <span class="chrono" aria-label="Durée de la séance"><Icone nom="chrono" taille={16} /> {chrono}</span>
     </header>
+    <p class="avance"><strong>{b.exercices.filter(complet).length}</strong> / {b.exercices.length} exercices</p>
     <Segments etats={b.exercices.map((x, i) => (complet(x) ? 'fait' : i === b.actif ? 'actif' : 'a-faire'))}
       label="{b.exercices.filter(complet).length} exercices sur {b.exercices.length}" />
 
@@ -161,7 +162,7 @@
 
     {#if b.actif >= b.exercices.length}
       <article class="fin carte-active">
-        <Icone nom="trophee" taille={32} />
+        <span class="fin-icone"><Icone nom="trophee" taille={30} /></span>
         <h2>Tout est fait, bien joué</h2>
         <p>Enregistre ta séance pour que le programme s'adapte.</p>
       </article>
@@ -195,17 +196,22 @@
 {/if}
 
 <style>
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .rond { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--carte); box-shadow: var(--ombre); display: flex; align-items: center; justify-content: center; flex: none; }
+  header { display: flex; align-items: center; gap: var(--e-3); margin-bottom: var(--e-3); }
+  .rond { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--carte); color: var(--encre); box-shadow: var(--ombre); display: flex; align-items: center; justify-content: center; flex: none; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .rond:active { transform: scale(.92); }
   .titre { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .titre strong { font-size: 18px; font-weight: 800; }
-  .titre span { font-size: 13px; color: var(--doux); font-weight: 600; }
-  .chrono { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--carte); border-radius: 999px; padding: 8px 12px; box-shadow: var(--ombre); }
-  .reprise { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-doux); color: #1E3A8A; font-size: 13.5px; font-weight: 600; }
-  .fin { margin-top: 12px; background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 24px 18px; text-align: center; color: var(--accent); border: 2px solid var(--accent); }
-  .fin h2 { color: var(--encre); font-size: 20px; font-weight: 800; margin-top: 8px; }
+  .titre strong { font-size: 19px; font-weight: var(--g-noir); letter-spacing: var(--serre); }
+  .titre span { font-size: var(--t-petit); color: var(--doux); font-weight: var(--g-normal); }
+  .chrono { display: inline-flex; align-items: center; gap: var(--e-1); font-weight: var(--g-noir); font-variant-numeric: tabular-nums; background: var(--carte); border-radius: var(--r-pilule); padding: var(--e-2) var(--e-3); box-shadow: var(--ombre); }
+  .avance { margin: 0 0 6px; font-size: var(--t-legende); font-weight: var(--g-fort); color: var(--doux); text-align: right; font-variant-numeric: tabular-nums; }
+  .avance strong { color: var(--encre); }
+  .reprise { display: flex; gap: var(--e-2); align-items: center; margin: 14px 0 0; padding: 10px var(--e-3); border-radius: var(--r-champ); background: var(--accent-doux); color: var(--accent-fort); font-size: var(--t-petit); font-weight: var(--g-normal); }
+  .fin { margin-top: var(--e-3); background: var(--ok-doux); border-radius: var(--r-carte); padding: var(--e-6) 18px; text-align: center; color: var(--ok); animation: pop var(--d-lent) var(--courbe-ressort); }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } }
+  .fin-icone { width: 60px; height: 60px; border-radius: 50%; background: var(--carte); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--ombre); }
+  .fin h2 { color: var(--encre); font-size: var(--t-titre-3); font-weight: var(--g-noir); margin-top: var(--e-3); }
   .fin p { color: var(--doux); margin: 6px 0 0; font-size: 14px; }
-  .actions { margin-top: 20px; }
+  .actions { margin-top: var(--e-5); }
   .texte-feuille { margin: -6px 0 18px; color: var(--doux); }
-  .pile { display: flex; flex-direction: column; gap: 8px; }
+  .pile { display: flex; flex-direction: column; gap: var(--e-2); }
 </style>

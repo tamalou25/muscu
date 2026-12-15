@@ -4,6 +4,11 @@
   import { nombre } from '../lib/format.js';
   import Bouton from '../composants/Bouton.svelte';
   import Icone from '../composants/Icone.svelte';
+  import Nombre from '../composants/Nombre.svelte';
+  import Confettis from '../composants/Confettis.svelte';
+
+  const MOTS = ['Bien joué', 'Solide', 'Belle séance', 'Du bon travail'];
+  const mot = MOTS[Math.floor(Math.random() * MOTS.length)];
 
   const r = $derived(recapCourant.recap);
   $effect(() => { if (!r) location.hash = '#/'; });
@@ -15,31 +20,35 @@
 </script>
 
 {#if r}
+  <Confettis />
   <div class="ecran" data-ecran="recap">
     <div class="haut">
-      <div class="medaille"><Icone nom="check" taille={36} epaisseur={3} /></div>
-      <p class="sur">Séance enregistrée</p>
-      <h1>{r.nom}</h1>
+      <div class="medaille">
+        <span class="onde" aria-hidden="true"></span>
+        <Icone nom="check" taille={38} epaisseur={3} />
+      </div>
+      <p class="surtitre">Séance enregistrée</p>
+      <h1>{mot} !</h1>
+      <p class="nom-seance">{r.nom}</p>
     </div>
 
     <div class="stats">
-      <div class="stat"><span class="val">{r.duree}</span><span class="lib">minutes</span></div>
-      <div class="stat"><span class="val">{r.series}</span><span class="lib">séries</span></div>
-      <div class="stat"><span class="val">{r.volume >= 1000 ? nombre(r.volume / 1000) + ' t' : nombre(r.volume)}</span><span class="lib">{r.volume >= 1000 ? 'soulevées' : 'kg soulevés'}</span></div>
+      <div class="stat" style="animation-delay: 120ms"><span class="val"><Nombre valeur={r.duree} /></span><span class="lib">{r.duree > 1 ? 'minutes' : 'minute'}</span></div>
+      <div class="stat" style="animation-delay: 200ms"><span class="val"><Nombre valeur={r.series} /></span><span class="lib">séries</span></div>
+      <div class="stat" style="animation-delay: 280ms"><span class="val"><Nombre valeur={r.volume >= 1000 ? r.volume / 1000 : r.volume} format={(n) => (r.volume >= 1000 ? nombre(n) + ' t' : nombre(n === r.volume ? n : Math.round(n)))} /></span><span class="lib">{r.volume >= 1000 ? 'soulevées' : 'kg soulevés'}</span></div>
     </div>
 
     {#if r.records.length}
-      <section class="carte">
-        <h2><Icone nom="trophee" /> Nouveaux records</h2>
+      <section class="carte records">
+        <h2><Icone nom="trophee" /> {r.records.length > 1 ? `${r.records.length} nouveaux records` : 'Nouveau record'}</h2>
         <ul>
-          {#each r.records as id}
-            <li>{PAR_ID.get(id)?.nom ?? id}</li>
+          {#each r.records as id, i}
+            <li style="animation-delay: {400 + i * 80}ms">{PAR_ID.get(id)?.nom ?? id}</li>
           {/each}
         </ul>
       </section>
-    {:else}
-      <p class="note">Les charges de la prochaine séance sont déjà calculées à partir de ce que tu viens de faire.</p>
     {/if}
+    <p class="note">Les charges de la prochaine séance sont déjà calculées à partir de ce que tu viens de faire.</p>
 
     <div class="bas">
       <Bouton variante="sombre" large onclick={retour}>Retour à l'accueil</Bouton>
@@ -48,19 +57,23 @@
 {/if}
 
 <style>
-  .haut { text-align: center; padding-top: 24px; }
-  .medaille { width: 80px; height: 80px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(29, 78, 216, .3); animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
-  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-  .sur { margin: 0; font-weight: 700; color: var(--doux); font-size: 14px; }
-  h1 { font-size: 30px; font-weight: 800; margin-top: 4px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 28px; }
-  .stat { background: var(--carte); border-radius: 20px; box-shadow: var(--ombre); padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .lib { font-size: 12.5px; color: var(--doux); font-weight: 600; }
-  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: 16px; }
-  .carte h2 { font-size: 17px; font-weight: 800; display: flex; gap: 8px; align-items: center; color: var(--accent); }
+  .haut { text-align: center; padding-top: var(--e-6); }
+  .medaille { position: relative; width: 88px; height: 88px; border-radius: 50%; background: var(--ok); color: var(--carte); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--e-5); box-shadow: 0 12px 30px color-mix(in srgb, var(--ok) 35%, transparent); animation: pop 600ms var(--courbe-ressort) both; }
+  .onde { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--ok); animation: onde 1200ms var(--courbe-sortie) 250ms both; }
+  @keyframes pop { from { transform: scale(.3) rotate(-25deg); opacity: 0; } }
+  @keyframes onde { from { transform: scale(1); opacity: .7; } to { transform: scale(1.9); opacity: 0; } }
+  h1 { font-size: var(--t-titre-1); font-weight: var(--g-noir); letter-spacing: -.03em; margin-top: var(--e-1); animation: monte var(--d-lent) var(--courbe-sortie) 120ms both; }
+  .nom-seance { margin: 2px 0 0; color: var(--doux); font-weight: var(--g-fort); font-size: var(--t-corps); }
+  @keyframes monte { from { opacity: 0; transform: translateY(10px); } }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); margin-top: 28px; }
+  .stat { background: var(--carte); border-radius: var(--r-tuile); box-shadow: var(--ombre); padding: var(--e-4) var(--e-2); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: monte var(--d-lent) var(--courbe-sortie) both; }
+  .val { font-size: 28px; font-weight: var(--g-noir); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .lib { font-size: 12.5px; color: var(--doux); font-weight: var(--g-normal); }
+  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: var(--e-4); }
+  .records { background: var(--record-doux); box-shadow: none; animation: monte var(--d-lent) var(--courbe-sortie) 350ms both; }
+  .records h2 { font-size: var(--t-sous-titre); font-weight: var(--g-noir); display: flex; gap: var(--e-2); align-items: center; color: var(--record); }
   ul { margin: 10px 0 0; padding: 0; list-style: none; }
-  li { padding: 10px 0; border-top: 1px solid #EEEEE9; font-weight: 700; }
-  .note { margin: 20px 4px 0; color: var(--doux); font-size: 14px; text-align: center; line-height: 1.5; }
+  li { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--record) 18%, transparent); font-weight: var(--g-fort); animation: monte var(--d-moyen) var(--courbe-sortie) both; }
+  .note { margin: var(--e-5) var(--e-1) 0; color: var(--doux); font-size: 14px; text-align: center; line-height: 1.5; }
   .bas { margin-top: 28px; }
 </style>

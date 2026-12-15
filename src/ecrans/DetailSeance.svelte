@@ -29,7 +29,7 @@
   {:else}
     <EnTete titre={nomSeance(etat.d, s.type)} retour="#/progres" sur={dateLongue(s.date)} />
     <div class="resume">
-      {#if s.programme}<span>Cycle {s.programme.cycle} · Semaine {s.programme.semaine}</span>{/if}
+      {#if s.programme}<span>Cycle {s.programme.cycle}, semaine {s.programme.semaine}</span>{/if}
       <span>{s.exercices.reduce((t, x) => t + x.series.length, 0)} séries</span>
       <span>{volumeTexte(volumeSeance(s))}</span>
     </div>
@@ -71,9 +71,9 @@
   .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 16px 18px; margin-top: 12px; }
   .titre { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--pale); }
   .titre strong { flex: 1; color: var(--encre); font-size: 16px; font-weight: 800; }
-  .badge { font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-doux); border-radius: 999px; padding: 3px 8px; }
+  .badge { font-size: 11px; font-weight: 800; color: var(--accent-fort); background: var(--accent-doux); border-radius: 999px; padding: 3px 8px; }
   .series { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .serie { font-size: 14px; font-weight: 700; background: var(--fond); border-radius: 10px; padding: 7px 10px; font-variant-numeric: tabular-nums; }
+  .serie { font-size: 14px; font-weight: 700; background: var(--creux); border-radius: 10px; padding: 7px 10px; font-variant-numeric: tabular-nums; }
   .serie em { font-style: normal; color: var(--pale); margin-right: 6px; font-size: 12px; }
   .rir { margin: 10px 0 0; font-size: 13px; color: var(--doux); }
   .bas { margin-top: 24px; }

@@ -1,5 +1,7 @@
 <script>
   import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
+  import { duree as dureeAnim } from '../lib/mouvement.js';
   import { MATERIEL } from '../data/referentiel.js';
   import { EXERCISES } from '../data/exercises.js';
   import { variante } from '../lib/moteur/cycle.js';
@@ -79,9 +81,9 @@
   </header>
 
   {#key etape}
-    <section in:fly={{ x: 40 * sens, duration: 220, delay: 60 }} out:fly={{ x: -40 * sens, duration: 150 }}>
+    <section in:fly={{ x: 40 * sens, duration: dureeAnim(260), delay: dureeAnim(60), easing: cubicOut }} out:fly={{ x: -40 * sens, duration: dureeAnim(150) }}>
       {#if etape === 0}
-        <p class="sur">Étape 1 sur 4</p>
+        <p class="surtitre">Étape 1 sur 4</p>
         <h1>Quel matériel as-tu ?</h1>
         <p class="aide">Le programme n'utilisera que des exercices faisables avec ce que tu coches.</p>
         <div class="choix-grille">
@@ -95,7 +97,7 @@
           {/each}
         </div>
       {:else if etape === 1}
-        <p class="sur">Étape 2 sur 4</p>
+        <p class="surtitre">Étape 2 sur 4</p>
         <h1>Combien de jours par semaine ?</h1>
         <div class="pilules" role="radiogroup" aria-label="Jours par semaine">
           {#each [2, 3, 4, 5, 6] as n}
@@ -118,7 +120,7 @@
           {/each}
         </div>
       {:else if etape === 2}
-        <p class="sur">Étape 3 sur 4</p>
+        <p class="surtitre">Étape 3 sur 4</p>
         <h1>Combien de temps par séance ?</h1>
         <p class="aide">Repos compris. Ça fixe le nombre d'exercices.</p>
         <div class="liste-choix" role="radiogroup" aria-label="Durée d'une séance">
@@ -131,7 +133,7 @@
           {/each}
         </div>
       {:else}
-        <p class="sur">Étape 4 sur 4</p>
+        <p class="surtitre">Étape 4 sur 4</p>
         <h1>Ton programme</h1>
         <p class="aide">Cycles de 4 semaines. La 1re fois qu'un exercice arrive, tu feras une courte séance test pour trouver ton poids.</p>
         <div class="seances">
@@ -163,49 +165,54 @@
 </div>
 
 <style>
-  .questionnaire { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(16px + var(--haut)) 20px 0; }
-  header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .questionnaire { max-width: 560px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--e-4) + var(--haut)) var(--e-5) 0; }
+  header { display: flex; align-items: center; gap: var(--e-4); margin-bottom: 28px; }
   .seg { flex: 1; }
-  .rond { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--bord); background: var(--carte); display: flex; align-items: center; justify-content: center; flex: none; }
+  .rond { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--carte); color: var(--encre); box-shadow: var(--ombre); display: flex; align-items: center; justify-content: center; flex: none; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .rond:active { transform: scale(.92); }
   .rond.vide { visibility: hidden; }
   section { flex: 1; }
-  .sur { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--doux); }
-  h1 { font-size: 30px; font-weight: 800; line-height: 1.15; }
-  h2 { font-size: 18px; font-weight: 800; margin-top: 28px; }
-  .aide { color: var(--doux); margin: 8px 0 20px; font-size: 15px; }
+  .surtitre { margin-bottom: 6px; }
+  h1 { font-size: var(--t-titre-1); font-weight: var(--g-noir); line-height: 1.15; letter-spacing: -.03em; }
+  h2 { font-size: 18px; font-weight: var(--g-noir); margin-top: 28px; }
+  .aide { color: var(--doux); margin: var(--e-2) 0 var(--e-5); font-size: var(--t-corps); }
   input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   label { position: relative; cursor: pointer; }
   label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .coche-icone { display: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; align-items: center; justify-content: center; margin-left: auto; flex: none; }
-  .coche .coche-icone { display: flex; }
+  .coche-icone { display: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--sur-accent); align-items: center; justify-content: center; margin-left: auto; flex: none; }
+  .coche .coche-icone { display: flex; animation: pop var(--d-moyen) var(--courbe-ressort); }
+  @keyframes pop { from { transform: scale(.4); } }
 
   .choix-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tuile { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 12px 14px; background: var(--carte); border: 1.5px solid var(--bord); border-radius: 16px; font-weight: 700; font-size: 15px; transition: border-color .15s, background-color .15s; }
+  .tuile { display: flex; align-items: center; gap: var(--e-2); min-height: 64px; padding: var(--e-3) 14px; background: var(--carte); border: 1.5px solid var(--bord); border-radius: var(--r-bouton); font-weight: var(--g-fort); font-size: var(--t-corps); transition: border-color var(--d-rapide) ease, background-color var(--d-rapide) ease, transform var(--d-rapide) var(--courbe-sortie); }
+  .tuile:active { transform: var(--appui); }
   .tuile.coche { border-color: var(--accent); background: var(--accent-doux); }
   .tuile:has(input:disabled) { cursor: default; }
 
-  .pilules { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 20px; }
-  .pilule { display: flex; align-items: center; justify-content: center; height: 64px; border-radius: 16px; background: var(--carte); border: 1.5px solid var(--bord); font-size: 24px; font-weight: 800; }
-  .pilule.coche { background: var(--encre); color: #fff; border-color: var(--encre); }
-  .decoupage { margin: 12px 0 0; font-weight: 700; color: var(--accent); }
+  .pilules { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); margin-top: var(--e-5); }
+  .pilule { display: flex; align-items: center; justify-content: center; height: 64px; border-radius: var(--r-bouton); background: var(--carte); border: 1.5px solid var(--bord); font-size: var(--t-titre-2); font-weight: var(--g-noir); transition: background-color var(--d-rapide) ease, color var(--d-rapide) ease, transform var(--d-rapide) var(--courbe-sortie); }
+  .pilule:active { transform: scale(.94); }
+  .pilule.coche { background: var(--inverse); color: var(--sur-inverse); border-color: var(--inverse); }
+  .decoupage { margin: var(--e-3) 0 0; font-weight: var(--g-fort); color: var(--accent); }
   .semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .jour { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 14px; background: var(--carte); border: 1.5px solid var(--bord); font-size: 13px; font-weight: 800; }
-  .jour.coche { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .jour { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: var(--r-champ); background: var(--carte); border: 1.5px solid var(--bord); font-size: var(--t-petit); font-weight: var(--g-noir); transition: background-color var(--d-rapide) ease, color var(--d-rapide) ease; }
+  .jour.coche { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
   .jour:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
   .liste-choix { display: flex; flex-direction: column; gap: 10px; }
-  .ligne-choix { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 0 18px; background: var(--carte); border: 1.5px solid var(--bord); border-radius: 18px; }
-  .ligne-choix strong { font-size: 20px; font-weight: 800; }
-  .ligne-choix span { color: var(--doux); font-weight: 600; }
+  .ligne-choix { display: flex; align-items: center; gap: var(--e-3); min-height: 68px; padding: 0 18px; background: var(--carte); border: 1.5px solid var(--bord); border-radius: var(--r-tuile); transition: border-color var(--d-rapide) ease, background-color var(--d-rapide) ease; }
+  .ligne-choix strong { font-size: var(--t-titre-3); font-weight: var(--g-noir); }
+  .ligne-choix span { color: var(--doux); font-weight: var(--g-normal); }
   .ligne-choix.coche { border-color: var(--accent); background: var(--accent-doux); }
 
-  .seances { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+  .seances { display: flex; flex-direction: column; gap: var(--e-3); padding-bottom: var(--e-2); }
   .carte-seance { background: var(--carte); border-radius: var(--r-carte); padding: 18px; box-shadow: var(--ombre); }
-  .carte-seance h2 { margin: 0 0 8px; font-size: 18px; }
+  .carte-seance h2 { margin: 0 0 var(--e-2); font-size: 18px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; border-top: 1px solid #EEEEE9; font-weight: 600; font-size: 15px; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: 48px; border-top: 1px solid var(--bord-doux); font-weight: var(--g-normal); font-size: var(--t-corps); }
   li:first-child { border-top: 0; }
-  .changer { width: 44px; height: 44px; border: 0; background: none; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; }
+  .changer { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; transition: background-color var(--d-rapide) ease, transform var(--d-rapide) var(--courbe-sortie); }
+  .changer:active { background: var(--accent-doux); transform: rotate(180deg); }
 
-  footer { position: sticky; bottom: 0; padding: 16px 0 calc(16px + var(--bas)); background: linear-gradient(to top, var(--fond) 70%, rgba(244,244,241,0)); }
+  footer { position: sticky; bottom: 0; padding: var(--e-4) 0 calc(var(--e-4) + var(--bas)); background: linear-gradient(to top, var(--fond) 70%, transparent); }
 </style>

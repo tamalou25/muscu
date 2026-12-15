@@ -17,14 +17,14 @@ export default defineConfig({
         start_url: '/muscu/',
         scope: '/muscu/',
         display: 'standalone',
-        background_color: '#F4F4F1',
-        theme_color: '#F4F4F1',
+        background_color: '#F5F4EF',
+        theme_color: '#F5F4EF',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: '/muscu/index.html',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'], navigateFallback: '/muscu/index.html', navigateFallbackDenylist: [/\.txt$/],
         runtimeCaching: [{
           urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
           handler: 'CacheFirst',

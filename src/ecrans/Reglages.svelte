@@ -8,6 +8,9 @@
   import Feuille from '../composants/Feuille.svelte';
   import Icone from '../composants/Icone.svelte';
   import { toast } from '../composants/Toast.svelte';
+  import { ui, choisirTheme } from '../lib/ui.svelte.js';
+
+  const THEMES = [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']];
 
   const d = $derived(etat.d);
   const MAT = new Map(MATERIEL.map((m) => [m.key, m.label]));
@@ -65,7 +68,7 @@
   </div>
 {:else}
   <div class="ecran" data-ecran="reglages">
-    <h1>Réglages</h1>
+    <h1 class="titre-ecran">Réglages</h1>
 
     <section class="carte">
       <h2>Mon programme</h2>
@@ -73,7 +76,7 @@
         <dt>Matériel</dt><dd>{d.profil.materiel.map((m) => MAT.get(m)).join(', ') || 'Poids du corps'}</dd>
         <dt>Jours</dt><dd>{d.profil.jours.map((j) => JOURS_LONGS[j]).join(', ')}</dd>
         <dt>Durée</dt><dd>{d.profil.duree} min par séance</dd>
-        <dt>Position</dt><dd>Cycle {d.programme.cycle} · semaine {d.programme.semaine} sur 4</dd>
+        <dt>Position</dt><dd>Cycle {d.programme.cycle}, semaine {d.programme.semaine} sur 4</dd>
       </dl>
       <Bouton large onclick={() => (refaire = true)}><Icone nom="echange" taille={18} /> Modifier mon programme</Bouton>
     </section>
@@ -91,6 +94,19 @@
     </section>
 
     <section class="carte">
+      <h2>Apparence</h2>
+      <div class="choix trois" role="radiogroup" aria-label="Apparence">
+        {#each THEMES as [v, t]}
+          <label class:actif={ui.theme === v}>
+            <input type="radio" name="theme" value={v} checked={ui.theme === v} onchange={() => choisirTheme(v)} />
+            {t}
+          </label>
+        {/each}
+      </div>
+      <p class="aide apres">Auto suit le réglage clair / sombre du téléphone.</p>
+    </section>
+
+    <section class="carte">
       <h2>Mes données</h2>
       <p class="aide">Tout est enregistré sur ce téléphone. Exporte de temps en temps pour garder une copie.</p>
       <div class="pile">
@@ -104,7 +120,7 @@
       <Bouton variante="danger" large onclick={() => (effacer = true)}><Icone nom="poubelle" taille={18} /> Tout effacer</Bouton>
     </section>
 
-    <p class="version">Muscu · v2</p>
+    <p class="version">Muscu v2, <a href="licences.txt" target="_blank" rel="noopener">crédits et licences</a></p>
   </div>
 
   <Feuille ouverte={refaire} titre="Modifier le programme ?" onfermer={() => (refaire = false)}>
@@ -135,19 +151,23 @@
 <style>
   /* Le questionnaire passe au-dessus de la barre d'onglets */
   .plein { position: fixed; inset: 0; z-index: 45; background: var(--fond); overflow-y: auto; }
-  h1 { font-size: 30px; font-weight: 800; margin-bottom: 16px; }
-  h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
-  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: 12px; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0 0 16px; font-size: 14px; }
-  dt { color: var(--doux); font-weight: 600; }
-  dd { margin: 0; font-weight: 700; }
-  .choix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .choix label { min-height: 48px; border-radius: 14px; border: 1.5px solid var(--bord); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; cursor: pointer; }
-  .choix label.actif { background: var(--accent); border-color: var(--accent); color: #fff; }
+  h1 { margin-bottom: var(--e-4); }
+  h2 { font-size: var(--t-base); font-weight: var(--g-noir); margin-bottom: var(--e-3); }
+  .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: var(--e-3); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: var(--e-2) 14px; margin: 0 0 var(--e-4); font-size: 14px; }
+  dt { color: var(--doux); font-weight: var(--g-normal); }
+  dd { margin: 0; font-weight: var(--g-fort); }
+  .choix { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--creux); border-radius: var(--r-champ); padding: 4px; }
+  .choix.trois { grid-template-columns: repeat(3, 1fr); }
+  .choix label { position: relative; min-height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: var(--g-fort); font-size: var(--t-corps); color: var(--doux); cursor: pointer; transition: background-color var(--d-moyen) ease, color var(--d-moyen) ease, transform var(--d-rapide) var(--courbe-sortie); }
+  .choix label:active { transform: scale(.96); }
+  .choix label.actif { background: var(--carte); color: var(--encre); font-weight: var(--g-noir); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
   .choix input { position: absolute; opacity: 0; pointer-events: none; }
   .choix label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .aide { margin: -4px 0 14px; color: var(--doux); font-size: 14px; }
-  .pile { display: flex; flex-direction: column; gap: 8px; }
+  .aide.apres { margin: 10px 0 0; font-size: var(--t-petit); }
+  .pile { display: flex; flex-direction: column; gap: var(--e-2); }
   .texte { margin: -6px 0 18px; color: var(--doux); }
-  .version { text-align: center; color: var(--pale); font-size: 12px; margin-top: 24px; }
+  .version { text-align: center; color: var(--pale); font-size: var(--t-legende); margin-top: var(--e-6); }
+  .version a { color: var(--pale); }
 </style>
