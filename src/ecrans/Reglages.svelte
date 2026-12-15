@@ -60,7 +60,9 @@
 </script>
 
 {#if questionnaire}
-  <Questionnaire initial={d.profil} onfini={() => { questionnaire = false; location.hash = '#/'; toast('Nouveau programme prêt'); }} onannuler={() => (questionnaire = false)} />
+  <div class="plein">
+    <Questionnaire initial={d.profil} onfini={() => { questionnaire = false; location.hash = '#/'; toast('Nouveau programme prêt'); }} onannuler={() => (questionnaire = false)} />
+  </div>
 {:else}
   <div class="ecran" data-ecran="reglages">
     <h1>Réglages</h1>
@@ -131,6 +133,8 @@
 {/if}
 
 <style>
+  /* Le questionnaire passe au-dessus de la barre d'onglets */
+  .plein { position: fixed; inset: 0; z-index: 45; background: var(--fond); overflow-y: auto; }
   h1 { font-size: 30px; font-weight: 800; margin-bottom: 16px; }
   h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
   .carte { background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 18px; margin-top: 12px; }

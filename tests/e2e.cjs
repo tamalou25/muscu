@@ -156,6 +156,40 @@ const scenarios = {
     assert.deepEqual(erreurs, []);
   },
 
+  async migration(browser) {
+    const { ctx, page, erreurs } = await nouveauContexte(browser);
+    const { EXERCISES } = await import(path.join(RACINE, 'src/data/exercises.js'));
+    const v1 = {
+      version: 1, materiel: ['halteres', 'banc'], reglages: { repos: 120 },
+      seances: [{ id: 'v1a', date: new Date(Date.now() - 3 * 86400000).toISOString(), type: 'haut',
+        exercices: EXERCISES.map((e) => ({ exId: e.id, series: [{ poids: 20, reps: 10 }, { poids: 20, reps: 10 }] })) }],
+    };
+    await page.goto(URL_APP);
+    await page.evaluate((j) => { localStorage.clear(); localStorage.setItem('muscu.v1', j); }, JSON.stringify(v1));
+    await page.reload();
+    await page.getByRole('heading', { name: 'Quel matériel as-tu ?' }).waitFor();
+    assert.equal(await page.getByRole('checkbox', { name: 'Haltères' }).isChecked(), true, 'matériel v1 repris');
+    await questionnaire(page);
+    const accueil = page.locator('[data-ecran="accueil"]');
+    assert.equal(await accueil.getByText('Séance test').count(), 0, 'exercices déjà faits : pas de test');
+    assert.match(await accueil.innerText(), /\d+(,5)? kg/);
+    assert.ok(await page.evaluate(() => localStorage.getItem('muscu.v1')), 'sauvegarde v1 intacte');
+    const v2 = await page.evaluate(() => JSON.parse(localStorage.getItem('muscu.v2')));
+    assert.equal(v2.seances.length, 1);
+    assert.equal(v2.profil.repos, 120);
+
+    // Hors ligne après la première visite
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await ctx.setOffline(true);
+    await page.reload();
+    await accueil.waitFor();
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    await page.locator('[data-ecran="progres"] [data-historique]').first().waitFor();
+    await ctx.setOffline(false);
+    await ctx.close();
+    assert.deepEqual(erreurs, []);
+  },
+
   async questionnaire(browser) {
     const { page, erreurs } = await nouveauContexte(browser);
     // « Suivant » bloqué tant que le nombre de jours cochés ne correspond pas
