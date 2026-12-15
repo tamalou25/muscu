@@ -58,3 +58,16 @@ test('garder conserve les exercices donnés', () => {
   expect(p.seances[0].exercices[0]).toBe('pompes');
   expect(p.seances[0].exercices).toHaveLength(4);
 });
+
+test('avec du matériel, on préfère les exercices chargés au poids du corps', () => {
+  for (let i = 0; i < 10; i++) {
+    const p = genererProgramme({ materiel: ['halteres', 'banc'], nbJours: 3, duree: 45 });
+    for (const s of p.seances) {
+      for (const id of s.exercices) {
+        const e = parId.get(id);
+        const chargesDispo = EXERCISES.some((x) => x.muscle === e.muscle && x.materiel.includes('halteres') && isFaisable(x, new Set(['halteres', 'banc'])));
+        if (chargesDispo && e.muscle !== 'abdos') expect(e.materiel, `${s.cle} ${id}`).not.toEqual(['corps']);
+      }
+    }
+  }
+});

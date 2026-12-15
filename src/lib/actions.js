@@ -15,13 +15,22 @@ export const estConfigure = (d) => Boolean(d.profil?.jours?.length && d.profil?.
 
 /** (Re)génère le programme : semaine 1 d'un nouveau cycle ; historique et « à varier » conservés. */
 export function configurer(d, profil, rng = Math.random) {
+  adopter(d, profil, apercu(profil, rng));
+}
+
+/** Programme proposé pour un profil (sans rien enregistrer). */
+export function apercu(profil, rng = Math.random) {
+  return genererProgramme({ materiel: profil.materiel, nbJours: profil.jours.length, duree: profil.duree }, EXERCISES, rng);
+}
+
+/** Enregistre le profil et le programme choisi. */
+export function adopter(d, profil, programme) {
   const ancien = d.programme;
-  d.profil = { ...profil };
-  const p = genererProgramme({ materiel: profil.materiel, nbJours: profil.jours.length, duree: profil.duree }, EXERCISES, rng);
-  p.cycle = ancien ? ancien.cycle + 1 : 1;
-  p.aVarier = ancien?.aVarier ?? [];
-  p.variantes = {};
-  d.programme = p;
+  d.profil = { ...profil, jours: [...profil.jours].sort((a, b) => a - b) };
+  d.programme = {
+    ...structuredClone(programme), semaine: 1, index: 0,
+    cycle: ancien ? ancien.cycle + 1 : 1, aVarier: ancien?.aVarier ?? [], variantes: {},
+  };
 }
 
 /** Remplace un exercice d'une séance du programme (choix manuel ou variante). */

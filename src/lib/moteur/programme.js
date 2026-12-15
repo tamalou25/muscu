@@ -1,5 +1,6 @@
 import { parMuscle, isFaisable } from '../catalog.js';
 import { EXERCISES } from '../../data/exercises.js';
+import { modeReps } from './e1rm.js';
 
 export const NB_EXOS = { 30: 3, 45: 4, 60: 5, 75: 6 };
 
@@ -58,7 +59,11 @@ export function genererProgramme({ materiel, nbJours, duree }, exs = EXERCISES, 
         const tous = candidats(muscle, dispo, exs).filter((e) => !pris.has(e.id));
         if (tous.length === 0) continue;
         const neufs = tous.filter((e) => !aEviter.has(e.id));
-        const ex = tirer(neufs.length ? neufs : tous, rng);
+        let pool = neufs.length ? neufs : tous;
+        // On préfère les exercices chargés (progression en kg), sauf pour les abdos
+        const charges = pool.filter((e) => !modeReps(e));
+        if (muscle !== 'abdos' && charges.length) pool = charges;
+        const ex = tirer(pool, rng);
         choisis.push(ex.id);
         pris.add(ex.id);
       }
