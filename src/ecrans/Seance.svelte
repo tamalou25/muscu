@@ -1,1 +1,210 @@
-<div class="ecran" data-ecran="seance"><h1>Seance</h1></div>
+<script>
+  import { etat, maj } from '../lib/etat.svelte.js';
+  import { PAR_ID, suiteTest, terminerSeance, abandonnerSeance } from '../lib/actions.js';
+  import { seancesDe, exoDans, modeReps } from '../lib/moteur/e1rm.js';
+  import { parsePoids, parseReps } from '../lib/saisie.js';
+  import { nombre } from '../lib/format.js';
+  import { recapCourant } from '../lib/recap.svelte.js';
+  import { debloquerSon, vibrer, garderEcranAllume, libererEcran } from '../lib/son.js';
+  import CarteExercice from '../composants/CarteExercice.svelte';
+  import BandeauRepos, { repos, lancerRepos } from '../composants/BandeauRepos.svelte';
+  import FeuilleRir from '../composants/FeuilleRir.svelte';
+  import Feuille from '../composants/Feuille.svelte';
+  import Bouton from '../composants/Bouton.svelte';
+  import Icone from '../composants/Icone.svelte';
+  import Segments from '../composants/Segments.svelte';
+  import { toast } from '../composants/Toast.svelte';
+
+  const b = $derived(etat.d.brouillon);
+  let sortie = false; // vrai quand on quitte volontairement (récap ou abandon)
+  $effect(() => { if (!b && !sortie) location.hash = '#/'; });
+
+  // Écran allumé pendant la séance
+  $effect(() => {
+    garderEcranAllume();
+    const vis = () => { if (document.visibilityState === 'visible') garderEcranAllume(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { document.removeEventListener('visibilitychange', vis); libererEcran(); };
+  });
+
+  // Chrono de la séance
+  let maintenant = $state(Date.now());
+  $effect(() => { const id = setInterval(() => (maintenant = Date.now()), 1000); return () => clearInterval(id); });
+  const ecoule = $derived(b ? Math.max(0, Math.floor((maintenant - new Date(b.debut)) / 1000)) : 0);
+  const chrono = $derived(`${Math.floor(ecoule / 60)}:${String(ecoule % 60).padStart(2, '0')}`);
+
+  const estTest = (x) => x.prescription.mode === 'test';
+  const sansPoids = (x) => x.prescription.mode === 'reps' || (estTest(x) && modeReps(PAR_ID.get(x.exId)));
+  const complet = (x) => (estTest(x) ? x.testFini : x.series.length > 0 && x.series.every((s) => s.fait));
+  const tousFinis = $derived(b ? b.exercices.every(complet) : false);
+
+  function suivant(d, depuis) {
+    const ex = d.brouillon.exercices;
+    for (let k = 1; k <= ex.length; k++) {
+      const i = (depuis + k) % ex.length;
+      if (!complet(ex[i])) return i;
+    }
+    return ex.length;
+  }
+
+  function derniere(exId) {
+    const s = seancesDe(etat.d.seances, exId)[0];
+    if (!s) return null;
+    const ex = PAR_ID.get(exId);
+    return exoDans(s, exId).series.map((r) => (modeReps(ex) ? `${r.reps} reps` : `${nombre(r.poids)} × ${r.reps}`)).join(' · ');
+  }
+
+  const ser = (d, i, j) => d.brouillon.exercices[i].series[j];
+
+  function saisirPoids(i, j, v) {
+    maj((d) => { const s = ser(d, i, j); s.poids = v; if (s.fait && parsePoids(v) === null) s.fait = false; });
+  }
+  function saisirReps(i, j, v) {
+    maj((d) => { const s = ser(d, i, j); s.reps = v; if (s.fait && parseReps(v) === null) s.fait = false; });
+  }
+
+  let rirPour = $state(null);
+
+  function valider(i, j) {
+    debloquerSon();
+    const x = b.exercices[i];
+    const s = x.series[j];
+    if (s.fait) {
+      // Annuler une série validée (en test : les lignes suivantes proposées disparaissent)
+      maj((d) => {
+        const y = d.brouillon.exercices[i];
+        y.series[j].fait = false;
+        if (estTest(y)) { y.series = y.series.slice(0, j + 1); y.testFini = false; }
+        d.brouillon.actif = i;
+      });
+      return;
+    }
+    if (!sansPoids(x) && parsePoids(s.poids) === null) return toast('Indique le poids (ex. 12,5).');
+    if (parseReps(s.reps) === null) return toast('Indique le nombre de reps.');
+    vibrer(15);
+    let rir = false;
+    maj((d) => {
+      const y = d.brouillon.exercices[i];
+      y.series[j].fait = true;
+      if (estTest(y)) {
+        suiteTest(d, i);
+        if (y.testFini) d.brouillon.actif = suivant(d, i);
+      } else if (y.series.every((r) => r.fait)) {
+        rir = y.rir === null;
+        if (!rir) d.brouillon.actif = suivant(d, i);
+      }
+    });
+    if (rir) rirPour = i;
+    if (!etat.d.brouillon.exercices.every(complet)) lancerRepos(etat.d.profil.repos ?? 90);
+  }
+
+  function choisirRir(v) {
+    const i = rirPour;
+    rirPour = null;
+    maj((d) => { d.brouillon.exercices[i].rir = v; d.brouillon.actif = suivant(d, i); });
+  }
+
+  function ajouterSerie(i) {
+    maj((d) => {
+      const y = d.brouillon.exercices[i];
+      const der = y.series[y.series.length - 1];
+      y.series.push({ poids: der?.poids ?? '', reps: '', fait: false, aFond: false });
+    });
+  }
+
+  let confirmerFin = $state(false);
+  let quitter = $state(false);
+
+  function terminer() {
+    confirmerFin = false;
+    sortie = true;
+    const res = maj((d) => terminerSeance(d, new Date()));
+    if (!res.ok) { sortie = false; return toast(res.erreur); }
+    repos.actif = false;
+    recapCourant.recap = res.recap;
+    location.hash = '#/recap';
+  }
+
+  function abandonner() {
+    quitter = false;
+    sortie = true;
+    repos.actif = false;
+    maj(abandonnerSeance);
+    location.hash = '#/';
+  }
+</script>
+
+{#if b}
+  <div class="ecran" data-ecran="seance">
+    <header>
+      <button class="rond" aria-label="Quitter la séance" onclick={() => (quitter = true)}><Icone nom="croix" /></button>
+      <div class="titre">
+        <strong>{b.nom}</strong>
+        <span>Semaine {b.programme.semaine} · Cycle {b.programme.cycle}</span>
+      </div>
+      <span class="chrono" aria-label="Durée de la séance"><Icone nom="chrono" taille={16} /> {chrono}</span>
+    </header>
+    <Segments etats={b.exercices.map((x, i) => (complet(x) ? 'fait' : i === b.actif ? 'actif' : 'a-faire'))}
+      label="{b.exercices.filter(complet).length} exercices sur {b.exercices.length}" />
+
+    {#if b.reprise}
+      <p class="reprise"><Icone nom="info" taille={16} /> Reprise après une pause : charges à −10 %.</p>
+    {/if}
+
+    {#each b.exercices as x, i (i)}
+      <CarteExercice {x} ex={PAR_ID.get(x.exId)} numero={i + 1} active={i === b.actif} fini={complet(x)} sansPoids={sansPoids(x)} derniere={derniere(x.exId)}
+        onactiver={() => maj((d) => { d.brouillon.actif = i; })}
+        onpoids={(j, v) => saisirPoids(i, j, v)} onreps={(j, v) => saisirReps(i, j, v)}
+        onvalider={(j) => valider(i, j)} onajouter={() => ajouterSerie(i)} />
+    {/each}
+
+    {#if b.actif >= b.exercices.length}
+      <article class="fin carte-active">
+        <Icone nom="trophee" taille={32} />
+        <h2>Tout est fait, bien joué</h2>
+        <p>Enregistre ta séance pour que le programme s'adapte.</p>
+      </article>
+    {/if}
+
+    <div class="actions">
+      <Bouton variante={tousFinis ? 'principal' : 'secondaire'} large onclick={() => (tousFinis ? terminer() : (confirmerFin = true))}>
+        Terminer la séance
+      </Bouton>
+    </div>
+  </div>
+
+  <BandeauRepos />
+  <FeuilleRir ouverte={rirPour !== null} onchoix={choisirRir} />
+
+  <Feuille ouverte={confirmerFin} titre="Terminer maintenant ?" onfermer={() => (confirmerFin = false)}>
+    <p class="texte-feuille">Il reste des séries non faites. Seules les séries validées seront enregistrées.</p>
+    <div class="pile">
+      <Bouton variante="principal" large onclick={terminer}>Terminer et enregistrer</Bouton>
+      <Bouton variante="fantome" large onclick={() => (confirmerFin = false)}>Continuer la séance</Bouton>
+    </div>
+  </Feuille>
+
+  <Feuille ouverte={quitter} titre="Quitter la séance ?" onfermer={() => (quitter = false)}>
+    <p class="texte-feuille">Tes séries sont sauvegardées : tu peux reprendre plus tard depuis l'accueil.</p>
+    <div class="pile">
+      <Bouton variante="sombre" large onclick={() => { quitter = false; location.hash = '#/'; }}>Reprendre plus tard</Bouton>
+      <Bouton variante="danger" large onclick={abandonner}>Abandonner la séance</Bouton>
+    </div>
+  </Feuille>
+{/if}
+
+<style>
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .rond { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--carte); box-shadow: var(--ombre); display: flex; align-items: center; justify-content: center; flex: none; }
+  .titre { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .titre strong { font-size: 18px; font-weight: 800; }
+  .titre span { font-size: 13px; color: var(--doux); font-weight: 600; }
+  .chrono { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--carte); border-radius: 999px; padding: 8px 12px; box-shadow: var(--ombre); }
+  .reprise { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-doux); color: #1E3A8A; font-size: 13.5px; font-weight: 600; }
+  .fin { margin-top: 12px; background: var(--carte); border-radius: var(--r-carte); box-shadow: var(--ombre); padding: 24px 18px; text-align: center; color: var(--accent); border: 2px solid var(--accent); }
+  .fin h2 { color: var(--encre); font-size: 20px; font-weight: 800; margin-top: 8px; }
+  .fin p { color: var(--doux); margin: 6px 0 0; font-size: 14px; }
+  .actions { margin-top: 20px; }
+  .texte-feuille { margin: -6px 0 18px; color: var(--doux); }
+  .pile { display: flex; flex-direction: column; gap: 8px; }
+</style>
