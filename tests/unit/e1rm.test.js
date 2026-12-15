@@ -53,3 +53,7 @@ test('record : e1rm ou meilleures reps', () => {
   expect(record(p, 'pompes', ex('pompes'))).toBe(18);
   expect(record([], DC, ex(DC))).toBeNull();
 });
+
+test('e1rmExo : séries toutes au-delà de 15 reps → estimation prudente à 15 reps', () => {
+  expect(e1rmExo({ series: [{ poids: 10, reps: 20 }, { poids: 12, reps: 18 }] })).toBeCloseTo(18);
+});

@@ -126,7 +126,9 @@ export function terminerSeance(d, maintenant = new Date()) {
     .filter((x) => avant.get(x.exId) !== null && record(d.seances, x.exId, PAR_ID.get(x.exId)) > avant.get(x.exId))
     .map((x) => x.exId);
 
-  if (d.programme && b.programme) {
+  const courante = d.programme?.seances[d.programme.index];
+  // N'avance que si le brouillon correspond bien à la séance prévue (pas après un « Modifier mon programme »)
+  if (d.programme && b.programme && b.programme.cycle === d.programme.cycle && courante?.cle === b.cle) {
     const aVarier = new Set(d.programme.aVarier);
     for (const x of exercices) {
       if (stagne(d.seances, PAR_ID.get(x.exId))) aVarier.add(x.exId); else aVarier.delete(x.exId);

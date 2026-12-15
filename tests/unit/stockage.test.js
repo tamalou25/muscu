@@ -71,3 +71,10 @@ test('stockage corrompu : copie de secours et départ vide', () => {
   expect(creerStockage(b).lire().seances).toEqual([]);
   expect(b.getItem('muscu.v2.corrompu')).toBe('{cassé');
 });
+
+test('import refusé si la position du programme sort des séances', () => {
+  const st = creerStockage(memoire());
+  const d = { version: 2, profil, seances: [], brouillon: null,
+    programme: { decoupage: 3, seances: [{ cle: 'P', nom: 'P', exercices: [] }], cycle: 1, semaine: 1, index: 5, aVarier: [] } };
+  expect(st.importer(JSON.stringify(d)).ok).toBe(false);
+});

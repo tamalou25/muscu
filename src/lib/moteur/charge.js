@@ -41,7 +41,9 @@ export function prescrire(seances, ex, semaine, { reprise = false, variante = nu
 
   if (modeReps(ex)) {
     if (passees.length === 0) return { mode: 'test', series: 1, reps: 0, poids: null, aFond: false };
-    const meilleures = Math.max(...exoDans(passees[0], ex.id).series.map((s) => s.reps));
+    // Référence : dernière séance hors semaine de récup (sinon la récup ferait baisser le cycle suivant)
+    const ref = passees.find((s) => s.programme?.semaine !== 4) ?? passees[0];
+    const meilleures = Math.max(...exoDans(ref, ex.id).series.map((s) => s.reps));
     const reps = semaine === 4 ? Math.round(meilleures * 0.7) : reprise ? meilleures : meilleures + 1;
     return { mode: 'reps', series: phase.series, reps: Math.max(1, reps), poids: null, aFond };
   }

@@ -86,3 +86,16 @@ test('accepter une variante remplace l\'exercice et mémorise le départ', () =>
   expect(d.programme.seances[0].exercices[0]).toBe('pompes-declinees');
   expect(d.programme.aVarier).toEqual([]);
 });
+
+test('refaire le programme pendant une séance : la 1re séance du nouveau programme n\'est pas sautée', () => {
+  const d = vide();
+  A.configurer(d, profil, zero);
+  A.demarrerSeance(d, lundi);
+  toutFaire(d);
+  A.configurer(d, profil, zero);
+  expect(d.programme.index).toBe(0);
+  const r = A.terminerSeance(d, lundi);
+  expect(r.ok).toBe(true);
+  expect(d.programme.index).toBe(0);
+  expect(d.seances).toHaveLength(1);
+});

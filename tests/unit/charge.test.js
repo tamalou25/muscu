@@ -65,3 +65,12 @@ test('poids du corps : progression en reps, jamais de kg', () => {
   expect(prescrire(h, ex('pompes'), 4)).toEqual({ mode: 'reps', series: 2, reps: 11, poids: null, aFond: false });
   expect(prescrire(h, ex('pompes'), 2, { reprise: true }).reps).toBe(15);
 });
+
+test('mode reps : la semaine de récup ne fait pas baisser le cycle suivant', () => {
+  const p = ex('pompes');
+  const h = [
+    seance(1, [['pompes', [[0, 23]]]], { cycle: 1, semaine: 3 }),
+    seance(8, [['pompes', [[0, 16]]]], { cycle: 1, semaine: 4 }),
+  ];
+  expect(prescrire(h, p, 1).reps).toBe(24);
+});

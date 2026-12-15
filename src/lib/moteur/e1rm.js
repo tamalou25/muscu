@@ -17,6 +17,13 @@ export function e1rmExo(exo) {
     const v = epley(s.poids, s.reps);
     if (v !== null && (best === null || v > best)) best = v;
   }
+  if (best === null) {
+    // Toutes les séries au-delà de 15 reps : estimation prudente, comme si c'était 15.
+    for (const s of exo.series) {
+      const v = s.reps > 15 ? epley(s.poids, 15) : null;
+      if (v !== null && (best === null || v > best)) best = v;
+    }
+  }
   return best;
 }
 

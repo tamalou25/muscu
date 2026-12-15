@@ -100,6 +100,7 @@
 
   function choisirRir(v) {
     const i = rirPour;
+    if (i === null) return; // feuille déjà fermée
     rirPour = null;
     maj((d) => { d.brouillon.exercices[i].rir = v; d.brouillon.actif = suivant(d, i); });
   }

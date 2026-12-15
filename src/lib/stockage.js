@@ -37,7 +37,7 @@ function erreurProfil(p) {
 function erreurProgramme(p) {
   if (p === null || p === undefined) return null;
   const ok = typeof p === 'object' && Array.isArray(p.seances) && p.seances.every((s) => typeof s.cle === 'string' && Array.isArray(s.exercices)) &&
-    Number.isInteger(p.cycle) && p.cycle >= 1 && [1, 2, 3, 4].includes(p.semaine) && Number.isInteger(p.index) && p.index >= 0 && Array.isArray(p.aVarier);
+    Number.isInteger(p.cycle) && p.cycle >= 1 && [1, 2, 3, 4].includes(p.semaine) && Number.isInteger(p.index) && p.index >= 0 && p.index < p.seances.length && Array.isArray(p.aVarier);
   return ok ? null : 'Programme invalide.';
 }
 
