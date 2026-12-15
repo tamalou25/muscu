@@ -24,7 +24,7 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: '/muscu/index.html',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,txt}'], navigateFallback: '/muscu/index.html', navigateFallbackDenylist: [/\.txt$/],
         runtimeCaching: [{
           urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
           handler: 'CacheFirst',

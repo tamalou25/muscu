@@ -6,10 +6,10 @@ const assert = require('assert/strict');
 
 const RACINE = path.join(__dirname, '..');
 const URL_APP = 'http://localhost:4173/muscu/';
-const ETAPES = (process.env.ETAPES || 'questionnaire,seance,ecrans,migration').split(',');
+const ETAPES = (process.env.ETAPES || 'questionnaire,seance,ecrans,migration,affichage').split(',');
 
-async function nouveauContexte(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+async function nouveauContexte(browser, options = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   const page = await ctx.newPage();
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(String(e)));
@@ -186,6 +186,52 @@ const scenarios = {
     await page.getByRole('link', { name: 'Progrès' }).click();
     await page.locator('[data-ecran="progres"] [data-historique]').first().waitFor();
     await ctx.setOffline(false);
+    await ctx.close();
+    assert.deepEqual(erreurs, []);
+  },
+
+  async affichage(browser) {
+    // Préférences d'affichage : thème, widgets, silhouette, mouvement réduit
+    const { ctx, page, erreurs } = await nouveauContexte(browser, { reducedMotion: 'reduce' });
+    await questionnaire(page);
+    const donnees = await page.evaluate(() => localStorage.getItem('muscu.v2'));
+
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    await page.getByRole('radio', { name: 'Sombre' }).check({ force: true });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'sombre');
+    await page.reload();
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'sombre', 'thème gardé');
+    await page.getByRole('radio', { name: 'Auto' }).check({ force: true });
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), undefined);
+
+    await page.getByRole('link', { name: 'Accueil' }).click();
+    await page.getByRole('button', { name: "Personnaliser l'accueil" }).click();
+    await page.getByRole('switch', { name: /Ta semaine/ }).uncheck({ force: true });
+    assert.equal(await page.getByRole('switch', { name: /Séance du jour/ }).isDisabled(), true, 'séance du jour fixe');
+    await page.getByRole('button', { name: 'Terminé' }).click();
+    await page.reload();
+    assert.equal(await page.locator('[data-ecran="accueil"] .anneau').count(), 0, 'widget masqué et gardé');
+    await page.getByRole('button', { name: "Personnaliser l'accueil" }).click();
+    await page.getByRole('button', { name: "Revenir à l'ordre d'origine" }).click();
+    await page.getByRole('button', { name: 'Terminé' }).click();
+    await page.locator('[data-ecran="accueil"] .anneau').waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('muscu.v2')), donnees, 'données d’entraînement inchangées');
+
+    await page.getByRole('link', { name: 'Exercices' }).click();
+    await page.locator('[data-muscle="pectoraux"] path').first().click();
+    await page.waitForFunction(() => location.hash === '#/exercices/pectoraux');
+
+    await page.goto(URL_APP);
+    await page.getByRole('button', { name: /Commencer la séance/ }).click();
+    await page.locator('[data-ecran="seance"] .carte-active').waitFor();
+    const ligne = page.locator('.carte-active .serie:not([data-fait="true"])').first();
+    if (await ligne.locator('input.poids').count()) await ligne.locator('input.poids').fill('12');
+    await ligne.locator('input.reps').fill('12');
+    await ligne.locator('button.valider').click();
+    await page.getByRole('button', { name: 'Terminer la séance' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Terminer et enregistrer' }).click();
+    await page.locator('[data-ecran="recap"]').waitFor();
+    assert.equal(await page.locator('.pluie').count(), 0, 'pas de confettis en mouvement réduit');
     await ctx.close();
     assert.deepEqual(erreurs, []);
   },

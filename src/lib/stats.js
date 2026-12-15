@@ -1,5 +1,6 @@
 // Calculs pour les écrans Progrès et Fiche (fonctions pures).
 import { modeReps, e1rmExo, seancesDe, exoDans, record } from './moteur/e1rm.js';
+import { MUSCLES } from '../data/referentiel.js';
 
 const lundiDe = (date) => {
   const l = new Date(date);
@@ -58,6 +59,36 @@ export function supprimerSeance(d, id) {
 export function restaurerSeance(d, retire) {
   if (!retire || d.seances.some((s) => s.id === retire.seance.id)) return;
   d.seances.splice(Math.min(retire.i, d.seances.length), 0, retire.seance);
+}
+
+/**
+ * Séries faites par muscle depuis une date (affichage de la silhouette).
+ * Muscle principal : 1 par série ; muscles secondaires : 1/2 par série.
+ */
+export function seriesParMuscle(seances, parId, depuis) {
+  const r = Object.fromEntries(MUSCLES.map((m) => [m.key, 0]));
+  const t0 = depuis.getTime();
+  for (const s of seances) {
+    if (new Date(s.date).getTime() < t0) continue;
+    for (const x of s.exercices) {
+      const ex = parId.get(x.exId);
+      if (!ex) continue;
+      const n = x.series.length;
+      if (ex.muscle in r) r[ex.muscle] += n;
+      for (const m of ex.secondaires ?? []) if (m in r) r[m] += n / 2;
+    }
+  }
+  return r;
+}
+
+/** Séries par semaine → niveau d'intensité 0 à 5 (repères : 10 à 20 séries par semaine et par muscle). */
+export function niveauSeries(n) {
+  if (n <= 0) return 0;
+  if (n < 4) return 1;
+  if (n < 7) return 2;
+  if (n < 10) return 3;
+  if (n < 15) return 4;
+  return 5;
 }
 
 export { volumeSeance };

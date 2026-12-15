@@ -1,5 +1,8 @@
 <script>
-  import { fade } from 'svelte/transition';
+  import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
+  import { duree } from './lib/mouvement.js';
+  import { appliquerTheme } from './lib/ui.svelte.js';
   import { etat } from './lib/etat.svelte.js';
   import { estConfigure } from './lib/actions.js';
   import Questionnaire from './ecrans/Questionnaire.svelte';
@@ -15,6 +18,7 @@
   import Toast from './composants/Toast.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
 
+  appliquerTheme();
   let hash = $state(location.hash || '#/');
   $effect(() => {
     const maj = () => { hash = location.hash || '#/'; window.scrollTo(0, 0); };
@@ -46,7 +50,7 @@
   <Questionnaire initial={etat.d.profil} onfini={() => { location.hash = '#/'; }} />
 {:else}
   {#key hash}
-    <div in:fade={{ duration: 160 }}>
+    <div in:fly={{ y: 14, duration: duree(280), easing: cubicOut, opacity: 0 }}>
       <route.Comp {...route.props} />
     </div>
   {/key}
