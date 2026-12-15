@@ -11,7 +11,7 @@
 
 <style>
   .segments { display: flex; gap: 6px; }
-  .seg { flex: 1; height: 5px; border-radius: 3px; background: var(--bord); transition: background-color .3s; }
+  .seg { flex: 1; height: 6px; border-radius: 3px; background: var(--creux); position: relative; overflow: hidden; transition: background-color var(--d-lent) var(--courbe-sortie); }
   .fait { background: var(--accent); }
   .actif { background: var(--accent-clair); }
 </style>

@@ -29,21 +29,24 @@
 {/if}
 
 <style>
-  .serie { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-  .num { width: 22px; font-weight: 800; color: var(--pale); font-size: 14px; text-align: center; }
+  .serie { display: flex; align-items: center; gap: var(--e-2); padding: 6px 0; }
+  .num { width: 22px; font-weight: var(--g-noir); color: var(--pale); font-size: 14px; text-align: center; transition: color var(--d-rapide) ease; }
   .courante .num { color: var(--accent); }
   .champ { flex: 1; position: relative; display: block; }
-  input { width: 100%; height: 52px; border-radius: var(--r-champ); border: 1.5px solid var(--bord); background: var(--fond);
-    padding: 0 40px 0 14px; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; outline: none; transition: border-color .15s, background .15s; }
-  input:focus { border-color: var(--accent); background: var(--carte); }
-  input::placeholder { color: #A9ADB5; font-weight: 700; }
-  .unite { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 700; color: var(--pale); pointer-events: none; }
-  .fois { color: var(--pale); font-weight: 700; }
-  .valider { width: 52px; height: 52px; flex: none; border-radius: 16px; border: 1.5px solid var(--bord); background: var(--carte); color: #C3C6CC;
-    display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s, transform .12s; }
+  input { width: 100%; height: 54px; border-radius: var(--r-champ); border: 1.5px solid transparent; background: var(--creux);
+    padding: 0 40px 0 14px; font-size: 19px; font-weight: var(--g-noir); font-variant-numeric: tabular-nums; outline: none;
+    transition: border-color var(--d-rapide) ease, background-color var(--d-rapide) ease, color var(--d-rapide) ease; }
+  .courante input { border-color: var(--bord); background: var(--carte); }
+  input:focus { border-color: var(--accent); background: var(--carte); box-shadow: var(--anneau); }
+  input::placeholder { color: var(--pale); font-weight: var(--g-fort); }
+  .unite { position: absolute; right: var(--e-3); top: 50%; transform: translateY(-50%); font-size: var(--t-legende); font-weight: var(--g-fort); color: var(--pale); pointer-events: none; }
+  .fois { color: var(--pale); font-weight: var(--g-fort); }
+  .valider { width: 54px; height: 54px; flex: none; border-radius: var(--r-bouton); border: 1.5px solid var(--bord); background: var(--carte); color: var(--pale);
+    display: flex; align-items: center; justify-content: center; transition: background-color var(--d-rapide) ease, color var(--d-rapide) ease, border-color var(--d-rapide) ease, transform var(--d-rapide) var(--courbe-sortie); }
   .courante .valider { border-color: var(--accent); color: var(--accent); }
-  .valider:active { transform: scale(.94); }
-  .valider.fait { background: var(--accent); border-color: var(--accent); color: #fff; }
-  [data-fait='true'] input { background: var(--accent-doux); border-color: transparent; color: #1E3A8A; }
-  .afond { margin: 0 0 4px 30px; font-size: 12.5px; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 4px; }
+  .valider:active { transform: scale(.92); }
+  .valider.fait { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); animation: pop var(--d-moyen) var(--courbe-ressort); }
+  @keyframes pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+  [data-fait='true'] input { background: var(--accent-doux); border-color: transparent; color: var(--accent-fort); }
+  .afond { margin: 0 0 var(--e-1) 30px; font-size: 12.5px; font-weight: var(--g-fort); color: var(--accent); display: flex; align-items: center; gap: var(--e-1); }
 </style>

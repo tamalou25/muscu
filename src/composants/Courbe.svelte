@@ -18,23 +18,41 @@
 <svg class="courbe" viewBox="0 0 {L} {H}" role="img" aria-label="Évolution : de {fmt(points[0].valeur)} à {fmt(points.at(-1).valeur)} {unite}">
   <defs>
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="var(--accent)" stop-opacity=".22" />
+      <stop offset="0" stop-color="var(--accent)" stop-opacity=".26" />
       <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
     </linearGradient>
   </defs>
-  <line x1={PAD.g} x2={L - PAD.d} y1={H - PAD.b} y2={H - PAD.b} stroke="var(--bord)" />
-  <path d={aire} fill="url(#{id})" />
-  <path d={ligne} fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
-  {#each points as p, i}
-    <circle cx={x(i)} cy={y(p.valeur)} r={i === points.length - 1 ? 5 : 3} fill={i === points.length - 1 ? 'var(--accent)' : 'var(--carte)'} stroke="var(--accent)" stroke-width="2" />
+  {#each [0.33, 0.66] as f}
+    <line x1={PAD.g} x2={L - PAD.d} y1={PAD.h + f * (H - PAD.h - PAD.b)} y2={PAD.h + f * (H - PAD.h - PAD.b)} class="grille" />
   {/each}
-  <text x={x(points.length - 1)} y={y(points.at(-1).valeur) - 10} text-anchor={points.length > 1 ? 'end' : 'middle'} class="val">{fmt(points.at(-1).valeur)} {unite}</text>
+  <line x1={PAD.g} x2={L - PAD.d} y1={H - PAD.b} y2={H - PAD.b} class="base" />
+  <path d={aire} fill="url(#{id})" class="aire" />
+  <path d={ligne} pathLength="1" class="ligne" />
+  {#each points as p, i}
+    {#if i === points.length - 1}
+      <circle cx={x(i)} cy={y(p.valeur)} r="9" class="halo" />
+      <circle cx={x(i)} cy={y(p.valeur)} r="5" class="dernier" />
+    {:else}
+      <circle cx={x(i)} cy={y(p.valeur)} r="3" class="point" />
+    {/if}
+  {/each}
+  <text x={x(points.length - 1)} y={y(points.at(-1).valeur) - 14} text-anchor={points.length > 1 ? 'end' : 'middle'} class="val">{fmt(points.at(-1).valeur)} {unite}</text>
   <text x={PAD.g} y={H - 6} class="axe">{jour(points[0].date)}</text>
   {#if points.length > 1}<text x={L - PAD.d} y={H - 6} text-anchor="end" class="axe">{jour(points.at(-1).date)}</text>{/if}
 </svg>
 
 <style>
   svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .val { font-size: 12px; font-weight: 800; fill: var(--accent); }
+  .grille { stroke: var(--bord-doux); stroke-dasharray: 3 5; }
+  .base { stroke: var(--bord); }
+  .ligne { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 0; animation: trace var(--d-lent) var(--courbe-sortie) both; animation-duration: 900ms; }
+  .aire { animation: apparait 900ms ease both; }
+  .point { fill: var(--carte); stroke: var(--accent); stroke-width: 2; }
+  .dernier { fill: var(--accent); stroke: var(--carte); stroke-width: 2.5; }
+  .halo { fill: var(--accent); opacity: .16; }
+  .val { font-size: 12.5px; font-weight: 800; fill: var(--accent); font-variant-numeric: tabular-nums; }
   .axe { font-size: 10.5px; font-weight: 600; fill: var(--pale); }
+  @keyframes trace { from { stroke-dashoffset: 1; } }
+  @keyframes apparait { from { opacity: 0; } }
 </style>
