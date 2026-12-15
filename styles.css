@@ -1,0 +1,3 @@
+:root { --bg:#0b0f17; --carte:#151b26; --bord:#263042; --texte:#e5e7eb; --doux:#9ca3af; --accent:#f97316; --ok:#22c55e; --danger:#ef4444; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--texte); padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
