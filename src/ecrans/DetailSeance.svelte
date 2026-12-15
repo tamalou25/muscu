@@ -29,7 +29,7 @@
   {:else}
     <EnTete titre={nomSeance(etat.d, s.type)} retour="#/progres" sur={dateLongue(s.date)} />
     <div class="resume">
-      {#if s.programme}<span>Cycle {s.programme.cycle} · Semaine {s.programme.semaine}</span>{/if}
+      {#if s.programme}<span>Cycle {s.programme.cycle}, semaine {s.programme.semaine}</span>{/if}
       <span>{s.exercices.reduce((t, x) => t + x.series.length, 0)} séries</span>
       <span>{volumeTexte(volumeSeance(s))}</span>
     </div>

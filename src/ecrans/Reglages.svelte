@@ -76,7 +76,7 @@
         <dt>Matériel</dt><dd>{d.profil.materiel.map((m) => MAT.get(m)).join(', ') || 'Poids du corps'}</dd>
         <dt>Jours</dt><dd>{d.profil.jours.map((j) => JOURS_LONGS[j]).join(', ')}</dd>
         <dt>Durée</dt><dd>{d.profil.duree} min par séance</dd>
-        <dt>Position</dt><dd>Cycle {d.programme.cycle} · semaine {d.programme.semaine} sur 4</dd>
+        <dt>Position</dt><dd>Cycle {d.programme.cycle}, semaine {d.programme.semaine} sur 4</dd>
       </dl>
       <Bouton large onclick={() => (refaire = true)}><Icone nom="echange" taille={18} /> Modifier mon programme</Bouton>
     </section>
@@ -120,7 +120,7 @@
       <Bouton variante="danger" large onclick={() => (effacer = true)}><Icone nom="poubelle" taille={18} /> Tout effacer</Bouton>
     </section>
 
-    <p class="version">Muscu · v2 · <a href="licences.txt" target="_blank" rel="noopener">crédits et licences</a></p>
+    <p class="version">Muscu v2, <a href="licences.txt" target="_blank" rel="noopener">crédits et licences</a></p>
   </div>
 
   <Feuille ouverte={refaire} titre="Modifier le programme ?" onfermer={() => (refaire = false)}>

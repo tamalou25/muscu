@@ -91,9 +91,9 @@
           {#if principal}
             <div class="force-tete">
               <div>
-                <p class="surtitre">Force · {PAR_ID.get(principal.exId).nom}</p>
+                <p class="surtitre">{PAR_ID.get(principal.exId).nom}</p>
                 <p class="hero" class:hausse={evolution > 0}><Nombre valeur={evolution} format={(n) => `${n > 0 ? '+' : ''}${Math.round(n)} %`} /></p>
-                <p class="sous">{principal.enReps ? 'reps max' : 'max estimé'}, sur {pointsPeriode.length} séances</p>
+                <p class="sous">{principal.enReps ? 'Reps max' : 'Force (max estimé)'} sur {pointsPeriode.length} séances</p>
               </div>
               <a class="voir" href="#/exercice/{principal.exId}" aria-label="Fiche : {PAR_ID.get(principal.exId).nom}"><Icone nom="suivant" /></a>
             </div>
@@ -112,7 +112,7 @@
         <section class="carte" data-annee>
           <div class="titre-carte">
             <h2>Ton année à la salle</h2>
-            <span class="petit-doux">12 derniers mois</span>
+            <span class="petit-doux">{calendrier.totalSeances} séance{calendrier.totalSeances > 1 ? 's' : ''} en 12 mois</span>
           </div>
           <Annee {calendrier} {serie} {nomDe} />
         </section>
@@ -157,7 +157,7 @@
           {#each tout ? historique : historique.slice(0, 10) as s (s.id)}
             <a class="ligne" href="#/progres/{s.id}" data-historique={s.id}>
               <span class="date-pastille" aria-hidden="true"><strong>{new Date(s.date).getDate()}</strong>{new Date(s.date).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')}</span>
-              <span class="txt"><strong>{nomSeance(d, s.type)}</strong><span>{dateCourte(s.date)} · {s.exercices.length} exercices</span></span>
+              <span class="txt"><strong>{nomSeance(d, s.type)}</strong><span>{dateCourte(s.date)}, {s.exercices.length} exercices</span></span>
               <span class="valeur doux">{volumeTexte(volumeSeance(s))}</span>
               <Icone nom="suivant" />
             </a>

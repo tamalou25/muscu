@@ -33,7 +33,7 @@
     </div>
 
     <div class="stats">
-      <div class="stat" style="animation-delay: 120ms"><span class="val"><Nombre valeur={r.duree} /></span><span class="lib">minutes</span></div>
+      <div class="stat" style="animation-delay: 120ms"><span class="val"><Nombre valeur={r.duree} /></span><span class="lib">{r.duree > 1 ? 'minutes' : 'minute'}</span></div>
       <div class="stat" style="animation-delay: 200ms"><span class="val"><Nombre valeur={r.series} /></span><span class="lib">séries</span></div>
       <div class="stat" style="animation-delay: 280ms"><span class="val"><Nombre valeur={r.volume >= 1000 ? r.volume / 1000 : r.volume} format={(n) => (r.volume >= 1000 ? nombre(n) + ' t' : nombre(n === r.volume ? n : Math.round(n)))} /></span><span class="lib">{r.volume >= 1000 ? 'soulevées' : 'kg soulevés'}</span></div>
     </div>

@@ -62,7 +62,7 @@
   <header>
     <div>
       <p class="surtitre">{dateDuJour}</p>
-      <p class="cycle">Cycle {d.programme.cycle} · Semaine {d.programme.semaine} sur 4{d.programme.semaine === 4 ? ' · récup' : ''}</p>
+      <p class="cycle">Cycle {d.programme.cycle}, semaine {d.programme.semaine} sur 4{d.programme.semaine === 4 ? ' (récupération)' : ''}</p>
     </div>
     <button class="rond" aria-label="Personnaliser l'accueil" onclick={() => (personnaliser = true)}><Icone nom="grille" /></button>
   </header>
@@ -89,12 +89,14 @@
         </div>
         <p class="serie" class:active={serie.actuelle > 0} data-serie>
           <Icone nom="flamme" taille={18} />
-          {#if serie.actuelle > 0}
-            <strong>{semainesTxt(serie.actuelle)}</strong>
-            <span>{serie.cetteSemaine ? (serie.record > serie.actuelle ? `Record : ${serie.record}` : 'Ton record') : 'Une séance cette semaine pour continuer'}</span>
-          {:else}
-            <span>{serie.record ? `Série à relancer. Record : ${serie.record} semaine${serie.record > 1 ? 's' : ''}` : 'Une séance cette semaine lance ta série'}</span>
-          {/if}
+          <span class="serie-txt">
+            {#if serie.actuelle > 0}
+              <strong>{semainesTxt(serie.actuelle)}</strong>
+              <span>{serie.cetteSemaine ? (serie.record > serie.actuelle ? `Ta meilleure série : ${serie.record} semaines` : 'Ta meilleure série') : 'Une séance cette semaine pour la prolonger'}</span>
+            {:else}
+              <span>{serie.record ? `Série à relancer, ta meilleure : ${semainesTxt(serie.record).replace(" d'affilée", '')}` : 'Une séance cette semaine lance ta série'}</span>
+            {/if}
+          </span>
         </p>
       </section>
     {:else if w.id === 'seance'}
@@ -220,11 +222,12 @@
   .consigne.test { color: var(--accent-fort); background: var(--accent-doux); padding: var(--e-1) 10px; border-radius: var(--r-pilule); font-size: 12.5px; font-weight: var(--g-noir); }
 
   .semaine-carte { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4); padding: var(--e-4); }
-  .serie { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--e-2); margin: 0; padding-top: var(--e-3); border-top: 1px solid var(--bord-doux); font-size: var(--t-petit); color: var(--doux); }
+  .serie { flex-basis: 100%; display: flex; align-items: center; gap: var(--e-3); margin: 0; padding-top: var(--e-3); border-top: 1px solid var(--bord-doux); font-size: var(--t-petit); color: var(--doux); }
   .serie :global(svg) { color: var(--pale); flex: none; }
   .serie.active :global(svg) { color: var(--record); }
   .serie strong { color: var(--encre); font-weight: var(--g-noir); }
-  .serie strong + span { margin-left: auto; }
+  .serie-txt { display: flex; flex-direction: column; line-height: 1.3; }
+  .serie :global(svg) { width: 22px; height: 22px; }
   .anneau { position: relative; width: 76px; height: 76px; flex: none; }
   .anneau .piste { fill: none; stroke: var(--creux); stroke-width: 8; }
   .anneau .plein { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--courbe-sortie); animation: remplit 900ms var(--courbe-sortie) both; }
@@ -249,7 +252,7 @@
   .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); margin-top: var(--e-3); }
   .tuile { border-radius: var(--r-tuile); padding: 14px; min-height: 128px; display: flex; flex-direction: column; gap: var(--e-1); text-decoration: none; color: var(--encre); box-shadow: var(--ombre); background: var(--carte); transition: transform var(--d-rapide) var(--courbe-sortie); }
   a.tuile:active { transform: var(--appui); }
-  .tuile-tete { display: flex; align-items: center; gap: 6px; font-size: var(--t-legende); font-weight: var(--g-noir); letter-spacing: .04em; text-transform: uppercase; color: var(--doux); }
+  .tuile-tete { display: flex; align-items: center; gap: 6px; font-size: var(--t-petit); font-weight: var(--g-fort); color: var(--doux); }
   .record { background: var(--record-doux); }
   .record .tuile-tete { color: var(--record); }
   .chiffre-tuile { font-size: 28px; font-weight: var(--g-noir); letter-spacing: -.035em; line-height: 1.1; margin-top: auto; }

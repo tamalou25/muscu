@@ -141,7 +141,7 @@
       <button class="rond" aria-label="Quitter la séance" onclick={() => (quitter = true)}><Icone nom="croix" /></button>
       <div class="titre">
         <strong>{b.nom}</strong>
-        <span>Semaine {b.programme.semaine} · Cycle {b.programme.cycle}</span>
+        <span>Cycle {b.programme.cycle}, semaine {b.programme.semaine}</span>
       </div>
       <span class="chrono" aria-label="Durée de la séance"><Icone nom="chrono" taille={16} /> {chrono}</span>
     </header>

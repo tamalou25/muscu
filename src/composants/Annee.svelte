@@ -28,17 +28,13 @@
 
 <div class="annee">
   <div class="chiffres">
-    <div class="chiffre-bloc">
-      <strong>{calendrier.totalSeances}</strong>
-      <span>{calendrier.totalSeances > 1 ? 'séances' : 'séance'}</span>
-    </div>
     <div class="chiffre-bloc" class:active={serie.actuelle > 0}>
       <strong><Icone nom="flamme" taille={18} />{serie.actuelle}</strong>
       <span>{serie.actuelle > 1 ? "semaines d'affilée" : "semaine d'affilée"}</span>
     </div>
     <div class="chiffre-bloc">
       <strong>{serie.record}</strong>
-      <span>meilleure série</span>
+      <span>{serie.record > 1 ? 'semaines, ton record' : 'semaine, ton record'}</span>
     </div>
   </div>
 
@@ -80,7 +76,7 @@
 </div>
 
 <style>
-  .chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); margin: var(--e-1) 0 var(--e-4); }
+  .chiffres { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-2); margin: var(--e-1) 0 var(--e-4); }
   .chiffre-bloc { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r-champ); background: var(--creux); }
   .chiffre-bloc strong { display: inline-flex; align-items: center; gap: 3px; font-size: var(--t-titre-3); font-weight: var(--g-noir); letter-spacing: -.02em; line-height: 1.15; }
   .chiffre-bloc :global(svg) { color: var(--pale); }
