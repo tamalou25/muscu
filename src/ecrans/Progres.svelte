@@ -2,7 +2,7 @@
   import { etat } from '../lib/etat.svelte.js';
   import { PAR_ID } from '../lib/actions.js';
   import { MUSCLES } from '../lib/catalog.js';
-  import { volumeParSemaine, listeRecords, volumeSeance, pointsCourbe, seriesParMuscle, niveauSeries } from '../lib/stats.js';
+  import { volumeParSemaine, listeRecords, volumeSeance, pointsCourbe, seriesParMuscle, niveauSeries, calendrierAnnee, serieSemaines } from '../lib/stats.js';
   import { nombre, dateCourte, nomSeance, volumeTexte } from '../lib/format.js';
   import { widgets } from '../lib/ui.svelte.js';
   import Icone from '../composants/Icone.svelte';
@@ -10,6 +10,7 @@
   import Barres from '../composants/Barres.svelte';
   import Courbe from '../composants/Courbe.svelte';
   import Corps from '../composants/Corps.svelte';
+  import Annee from '../composants/Annee.svelte';
   import Bouton from '../composants/Bouton.svelte';
   import FeuillePersonnaliser from '../composants/FeuillePersonnaliser.svelte';
 
@@ -46,6 +47,11 @@
   const couleursCorps = $derived(Object.fromEntries(Object.entries(parSemaine).map(([m, n]) => [m, NIV[niveauSeries(n)]])));
   const resumeCorps = $derived(MUSCLES.filter((m) => parSemaine[m.key] > 0).map((m) => `${m.label} ${nombre(parSemaine[m.key])}`).join(', '));
   const LEGENDE = [[1, '1–3'], [2, '4–6'], [3, '7–9'], [4, '10–14'], [5, '15+']];
+
+  // Année à la salle et série de semaines
+  const calendrier = $derived(calendrierAnnee(d.seances, new Date()));
+  const serie = $derived(serieSemaines(d.seances, new Date()));
+  const nomDe = (id) => { const s = d.seances.find((x) => x.id === id); return s ? nomSeance(d, s.type) : 'Séance'; };
 
   let personnaliser = $state(false);
   const blocs = $derived(widgets('progres').filter((w) => w.visible));
@@ -101,6 +107,14 @@
             <p class="surtitre">Force</p>
             <p class="petit-vide">La courbe apparaît quand un exercice a été fait 2 fois.</p>
           {/if}
+        </section>
+      {:else if w.id === 'annee'}
+        <section class="carte" data-annee>
+          <div class="titre-carte">
+            <h2>Ton année à la salle</h2>
+            <span class="petit-doux">12 derniers mois</span>
+          </div>
+          <Annee {calendrier} {serie} {nomDe} />
         </section>
       {:else if w.id === 'corps'}
         <section class="carte">
@@ -177,12 +191,12 @@
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); margin-top: var(--e-3); }
   .stat { background: var(--carte); border-radius: var(--r-tuile); box-shadow: var(--ombre); padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .val { font-size: var(--t-titre-2); font-weight: var(--g-noir); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+  .val { font-size: var(--t-titre-2); font-weight: var(--g-noir); letter-spacing: -.03em; }
   .lib { font-size: var(--t-legende); color: var(--doux); font-weight: var(--g-normal); text-align: center; }
 
   .force-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e-3); margin-bottom: var(--e-2); }
   .force-tete .surtitre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
-  .hero { margin: 2px 0 0; font-size: var(--t-chiffre); font-weight: var(--g-noir); letter-spacing: var(--tres-serre); line-height: 1; font-variant-numeric: tabular-nums; }
+  .hero { margin: 2px 0 0; font-size: var(--t-chiffre); font-weight: var(--g-noir); letter-spacing: var(--tres-serre); line-height: 1; }
   .hero.hausse { color: var(--ok); }
   .sous { margin: 6px 0 0; font-size: var(--t-petit); color: var(--doux); font-weight: var(--g-normal); }
   .voir { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--creux); color: var(--encre); display: flex; align-items: center; justify-content: center; }

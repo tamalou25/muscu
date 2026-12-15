@@ -92,3 +92,76 @@ export function niveauSeries(n) {
 }
 
 export { volumeSeance };
+
+const SEMAINE_MS = 7 * 86400000;
+const nbSeries = (s) => s.exercices.reduce((t, x) => t + x.series.length, 0);
+const cleJour = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/**
+ * Semaines d'affilée (lundi → dimanche) avec au moins une séance.
+ * La semaine en cours, tant qu'elle est vide, ne casse pas la série.
+ */
+export function serieSemaines(seances, maintenant = new Date()) {
+  const lundis = new Set();
+  for (const s of seances) {
+    const t = new Date(s.date);
+    if (t <= maintenant) lundis.add(lundiDe(t).getTime());
+  }
+  const courant = lundiDe(maintenant);
+  const cetteSemaine = lundis.has(courant.getTime());
+  // Semaines comparées par date (et non en millisecondes) : robuste aux changements d'heure
+  const precedente = (l) => { const p = new Date(l); p.setDate(p.getDate() - 7); return p; };
+  let actuelle = 0;
+  for (let l = cetteSemaine ? courant : precedente(courant); lundis.has(l.getTime()); l = precedente(l)) actuelle++;
+  const tries = [...lundis].sort((a, b) => a - b);
+  let record = 0, suite = 0;
+  tries.forEach((l, i) => {
+    suite = i && Math.round((l - tries[i - 1]) / SEMAINE_MS) === 1 ? suite + 1 : 1;
+    record = Math.max(record, suite);
+  });
+  return { actuelle, record, cetteSemaine };
+}
+
+/** Séries faites dans la journée → niveau d'intensité 0 à 4 (calendrier de l'année). */
+export function niveauJour(n) {
+  if (n <= 0) return 0;
+  if (n < 10) return 1;
+  if (n < 18) return 2;
+  if (n < 26) return 3;
+  return 4;
+}
+
+/** Les 12 derniers mois jour par jour (le plus ancien d'abord) : séries, séances et niveau de chaque jour. */
+export function calendrierAnnee(seances, maintenant = new Date()) {
+  const parJour = new Map();
+  for (const s of seances) {
+    const t = new Date(s.date);
+    if (t > maintenant) continue;
+    const j = parJour.get(cleJour(t)) ?? { series: 0, seances: [] };
+    j.series += nbSeries(s);
+    j.seances.push(s.id);
+    parJour.set(cleJour(t), j);
+  }
+  const auj = cleJour(maintenant);
+  let totalSeances = 0, joursActifs = 0;
+  const mois = Array.from({ length: 12 }, (_, i) => {
+    const premier = new Date(maintenant.getFullYear(), maintenant.getMonth() - 11 + i, 1);
+    const annee = premier.getFullYear(), m = premier.getMonth();
+    const nb = new Date(annee, m + 1, 0).getDate();
+    const jours = Array.from({ length: nb }, (_, k) => {
+      const cle = cleJour(new Date(annee, m, k + 1));
+      const j = parJour.get(cle);
+      if (j) { totalSeances += j.seances.length; joursActifs++; }
+      return {
+        jour: k + 1, cle,
+        series: j?.series ?? 0,
+        seances: j?.seances ?? [],
+        niveau: j ? Math.max(1, niveauJour(j.series)) : 0,
+        aujourdhui: cle === auj,
+        futur: cle > auj,
+      };
+    });
+    return { annee, mois: m, decalage: (premier.getDay() + 6) % 7, jours };
+  });
+  return { mois, totalSeances, joursActifs };
+}

@@ -232,6 +232,20 @@ const scenarios = {
     await page.getByRole('dialog').getByRole('button', { name: 'Terminer et enregistrer' }).click();
     await page.locator('[data-ecran="recap"]').waitFor();
     assert.equal(await page.locator('.pluie').count(), 0, 'pas de confettis en mouvement réduit');
+
+    // Série de semaines, année à la salle, lecture des barres au clavier
+    await page.goto(URL_APP);
+    assert.match(await page.locator('[data-serie]').innerText(), /1 semaine d'affilée/);
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    const aujourdhui = page.locator('[data-annee] [data-cle].auj');
+    assert.match(await aujourdhui.getAttribute('class'), /\bn[1-4]\b/, 'la séance du jour est dans le calendrier');
+    await aujourdhui.click();
+    await page.locator('[data-annee] .lecture a').click();
+    await page.waitForFunction(() => /^#\/progres\/./.test(location.hash));
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    await page.locator('svg.barres').locator('..').focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.locator('svg.barres ~ .bulle').waitFor();
     await ctx.close();
     assert.deepEqual(erreurs, []);
   },

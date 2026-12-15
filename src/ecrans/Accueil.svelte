@@ -4,7 +4,7 @@
   import { propositionsNouveauCycle } from '../lib/moteur/cycle.js';
   import { EXERCISES } from '../data/exercises.js';
   import { texteConsigne, JOURS_LONGS, nombre, volumeTexte } from '../lib/format.js';
-  import { volumeParSemaine, listeRecords, seriesParMuscle, niveauSeries } from '../lib/stats.js';
+  import { volumeParSemaine, listeRecords, seriesParMuscle, niveauSeries, serieSemaines } from '../lib/stats.js';
   import { widgets } from '../lib/ui.svelte.js';
   import Bouton from '../composants/Bouton.svelte';
   import Icone from '../composants/Icone.svelte';
@@ -37,6 +37,8 @@
   const nbSemaine = $derived(d.seances.filter((s) => new Date(s.date) >= lundi).length);
   const objectif = $derived(Math.max(1, d.profil.jours.length));
   const R = 30, C = 2 * Math.PI * R;
+  const serie = $derived(serieSemaines(d.seances, new Date()));
+  const semainesTxt = (n) => `${n} semaine${n > 1 ? 's' : ''} d'affilée`;
 
   const semaines = $derived(volumeParSemaine(d.seances, new Date(), 4));
   const vmax = $derived(Math.max(1, ...semaines.map((s) => s.volume)));
@@ -85,6 +87,15 @@
             </div>
           {/each}
         </div>
+        <p class="serie" class:active={serie.actuelle > 0} data-serie>
+          <Icone nom="flamme" taille={18} />
+          {#if serie.actuelle > 0}
+            <strong>{semainesTxt(serie.actuelle)}</strong>
+            <span>{serie.cetteSemaine ? (serie.record > serie.actuelle ? `Record : ${serie.record}` : 'Ton record') : 'Une séance cette semaine pour continuer'}</span>
+          {:else}
+            <span>{serie.record ? `Série à relancer. Record : ${serie.record} semaine${serie.record > 1 ? 's' : ''}` : 'Une séance cette semaine lance ta série'}</span>
+          {/if}
+        </p>
       </section>
     {:else if w.id === 'seance'}
       {#if d.brouillon}
@@ -208,7 +219,12 @@
   .consigne { font-size: 14px; color: var(--doux); font-weight: var(--g-normal); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .consigne.test { color: var(--accent-fort); background: var(--accent-doux); padding: var(--e-1) 10px; border-radius: var(--r-pilule); font-size: 12.5px; font-weight: var(--g-noir); }
 
-  .semaine-carte { display: flex; align-items: center; gap: var(--e-4); padding: var(--e-4); }
+  .semaine-carte { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4); padding: var(--e-4); }
+  .serie { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--e-2); margin: 0; padding-top: var(--e-3); border-top: 1px solid var(--bord-doux); font-size: var(--t-petit); color: var(--doux); }
+  .serie :global(svg) { color: var(--pale); flex: none; }
+  .serie.active :global(svg) { color: var(--record); }
+  .serie strong { color: var(--encre); font-weight: var(--g-noir); }
+  .serie strong + span { margin-left: auto; }
   .anneau { position: relative; width: 76px; height: 76px; flex: none; }
   .anneau .piste { fill: none; stroke: var(--creux); stroke-width: 8; }
   .anneau .plein { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--courbe-sortie); animation: remplit 900ms var(--courbe-sortie) both; }
@@ -236,7 +252,7 @@
   .tuile-tete { display: flex; align-items: center; gap: 6px; font-size: var(--t-legende); font-weight: var(--g-noir); letter-spacing: .04em; text-transform: uppercase; color: var(--doux); }
   .record { background: var(--record-doux); }
   .record .tuile-tete { color: var(--record); }
-  .chiffre-tuile { font-size: 28px; font-weight: var(--g-noir); letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: auto; }
+  .chiffre-tuile { font-size: 28px; font-weight: var(--g-noir); letter-spacing: -.035em; line-height: 1.1; margin-top: auto; }
   .chiffre-tuile small { font-size: 14px; letter-spacing: 0; color: var(--doux); }
   .tuile-pied { font-size: var(--t-legende); font-weight: var(--g-fort); color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .record .tuile-pied { color: var(--record); }

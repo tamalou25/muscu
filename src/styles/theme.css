@@ -51,6 +51,9 @@
   --corps-muscle: #DCDBD3;
   --corps-trait: #C9CAC1;
   --niv-1: #D6EDDD; --niv-2: #A6DBB7; --niv-3: #62BF88; --niv-4: #2C9A5B; --niv-5: #157A3E;
+  --relief-lumiere: .4; --relief-ombre: .2; --relief-sol: .13;
+  /* Calendrier de l'année : une teinte, du clair au foncé (validé : écarts visibles, 2:1 sur carte) */
+  --cal-1: #A3B4F6; --cal-2: #6E8CEF; --cal-3: #3A5CE3; --cal-4: #1A36AE;
 
   /* Typographie (Manrope) */
   --t-legende: 12px;
@@ -111,6 +114,8 @@
     --danger: #FF8A80; --danger-doux: #3A1A18; --danger-bord: #5A2A26;
     --corps-peau: #262B34; --corps-muscle: #353B47; --corps-trait: #3E4552;
     --niv-1: #1C3A2A; --niv-2: #225A3B; --niv-3: #2E8152; --niv-4: #43A86B; --niv-5: #5FD394;
+    --relief-lumiere: .16; --relief-ombre: .38; --relief-sol: .5;
+    --cal-1: #364C99; --cal-2: #5069D4; --cal-3: #8098F9; --cal-4: #C2CDFF;
     --ombre: 0 0 0 1px rgba(255, 255, 255, .04), 0 10px 30px rgba(0, 0, 0, .3);
     --ombre-haute: 0 12px 40px rgba(0, 0, 0, .55);
     color-scheme: dark;
@@ -127,6 +132,8 @@
   --danger: #FF8A80; --danger-doux: #3A1A18; --danger-bord: #5A2A26;
   --corps-peau: #262B34; --corps-muscle: #353B47; --corps-trait: #3E4552;
   --niv-1: #1C3A2A; --niv-2: #225A3B; --niv-3: #2E8152; --niv-4: #43A86B; --niv-5: #5FD394;
+    --relief-lumiere: .16; --relief-ombre: .38; --relief-sol: .5;
+    --cal-1: #364C99; --cal-2: #5069D4; --cal-3: #8098F9; --cal-4: #C2CDFF;
   --ombre: 0 0 0 1px rgba(255, 255, 255, .04), 0 10px 30px rgba(0, 0, 0, .3);
   --ombre-haute: 0 12px 40px rgba(0, 0, 0, .55);
   color-scheme: dark;
