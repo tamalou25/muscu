@@ -3,6 +3,8 @@ const FICHIERS = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
   'data/exercises.js', 'data/referentiel.js',
+  'src/catalog.js', 'src/generator.js', 'src/progression.js', 'src/storage.js',
+  'src/ui/app.js', 'src/ui/util.js', 'src/ui/exercices.js', 'src/ui/seance.js', 'src/ui/historique.js', 'src/ui/reglages.js',
 ];
 
 self.addEventListener('install', (e) => {
