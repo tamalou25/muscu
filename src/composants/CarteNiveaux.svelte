@@ -3,6 +3,7 @@
   import { PAR_ID } from '../lib/actions.js';
   import { NIVEAUX, niveauxParMuscle, lirePoidsCorps } from '../lib/niveaux.js';
   import { nombre } from '../lib/format.js';
+  import { noterPesee } from '../lib/poids.js';
   import Corps from './Corps.svelte';
   import Icone from './Icone.svelte';
   import { toast } from './Toast.svelte';
@@ -23,7 +24,7 @@
     const p = lirePoidsCorps(saisie);
     if (p === null) return toast('Entre un poids entre 30 et 250 kg');
     if (!d.profil) return;
-    maj((x) => { x.profil.poidsCorps = p; });
+    maj((x) => noterPesee(x, p, new Date()));
     saisie = '';
     toast('Poids de corps enregistré');
   }

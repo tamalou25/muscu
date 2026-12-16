@@ -15,6 +15,7 @@ export const WIDGETS = {
   progres: [
     { id: 'resume', nom: 'Chiffres clés' },
     { id: 'courbe', nom: 'Courbe de force' },
+    { id: 'poids', nom: 'Poids de corps' },
     { id: 'objectifs', nom: 'Mes objectifs' },
     { id: 'niveaux', nom: 'Niveaux de force' },
     { id: 'annee', nom: 'Ton année à la salle' },

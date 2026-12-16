@@ -6,7 +6,7 @@ const assert = require('assert/strict');
 
 const RACINE = path.join(__dirname, '..');
 const URL_APP = 'http://localhost:4173/muscu/';
-const ETAPES = (process.env.ETAPES || 'questionnaire,seance,repos-sans-photo,ecrans,objectifs,migration,affichage,rappels').split(',');
+const ETAPES = (process.env.ETAPES || 'questionnaire,seance,repos-sans-photo,ecrans,objectifs,poids,migration,affichage,rappels').split(',');
 
 async function nouveauContexte(browser, options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
@@ -251,6 +251,95 @@ const scenarios = {
     await page.getByRole('button', { name: "Retour à l'accueil" }).click();
     await page.getByRole('link', { name: 'Progrès' }).click();
     await carte.getByRole('button', { name: /1 atteint/ }).waitFor();
+    await ctx.close();
+    assert.deepEqual(erreurs, []);
+  },
+
+  async poids(browser) {
+    const { ctx, page, erreurs } = await nouveauContexte(browser);
+    await questionnaire(page);
+    const donnees = () => page.evaluate(() => JSON.parse(localStorage.getItem('muscu.v2')));
+    // Une séance faite, pour ouvrir Progrès (valeurs fictives)
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v2'));
+      const s = d.programme.seances[0];
+      d.seances.push({ id: 'p1', date: new Date(Date.now() - 86400000).toISOString(), type: s.cle, programme: { cycle: 1, semaine: 1 },
+        exercices: s.exercices.map((exId) => ({ exId, test: false, rir: 1, series: [{ poids: 20, reps: 10 }] })) });
+      localStorage.setItem('muscu.v2', JSON.stringify(d));
+    });
+    await page.reload();
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    const carte = page.locator('[data-poids]');
+    await carte.getByText(/Note ton poids quelques fois par semaine/).waitFor();
+
+    // Valeur hors bornes refusée, puis 1re pesée : elle sert aussi aux niveaux de force
+    await carte.getByLabel('Pesée du jour').fill('12');
+    await carte.getByRole('button', { name: 'Noter' }).click();
+    await page.locator('.toast', { hasText: 'Entre un poids entre 30 et 250 kg' }).waitFor();
+    await carte.getByLabel('Pesée du jour').fill('71,4');
+    await carte.getByRole('button', { name: 'Noter' }).click();
+    await page.locator('.toast', { hasText: 'Pesée notée' }).waitFor();
+    assert.equal(await carte.locator('[data-poids-actuel]').innerText(), '71,4kg');
+    await carte.getByText('La courbe apparaît à ta 2e pesée, un autre jour.').waitFor();
+    await page.locator('[data-niveaux]').getByText('pour 71,4 kg').waitFor();
+    let d = await donnees();
+    assert.equal(d.pesees.length, 1);
+    assert.equal(d.profil.poidsCorps, 71.4);
+
+    // Même jour : la pesée est corrigée, pas doublée ; « Annuler » revient en arrière
+    await carte.getByLabel(/Pesée du jour : 71,4 kg/).fill('71,8');
+    await carte.getByRole('button', { name: 'Corriger' }).click();
+    const toastCorrige = page.locator('.toast', { hasText: 'Pesée du jour corrigée' });
+    await toastCorrige.waitFor();
+    d = await donnees();
+    assert.deepEqual([d.pesees.length, d.pesees[0].kg, d.profil.poidsCorps], [1, 71.8, 71.8]);
+    await toastCorrige.getByRole('button', { name: 'Annuler' }).click();
+    await page.locator('[data-niveaux]').getByText('pour 71,4 kg').waitFor();
+    d = await donnees();
+    assert.deepEqual([d.pesees.length, d.pesees[0].kg, d.profil.poidsCorps], [1, 71.4, 71.4]);
+
+    // Trois semaines de pesées : courbe, moyenne sur 7 jours, lecture au clavier
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v2'));
+      for (let n = 21; n >= 1; n--) d.pesees.push({ date: new Date(Date.now() - n * 86400000).toISOString(), kg: 70 + (21 - n) * 0.05 });
+      d.pesees.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem('muscu.v2', JSON.stringify(d));
+    });
+    await page.reload();
+    await carte.locator('svg.courbe-poids').waitFor();
+    assert.match(await carte.innerText(), /Moyenne sur 7 jours, \+\d+(,\d)? kg en 3 semaines/);
+    assert.equal(await carte.locator('svg.courbe-poids circle.pesee').count(), 22);
+    await carte.getByRole('button', { name: '1 mois' }).click();
+    await carte.locator('svg.courbe-poids').locator('..').focus();
+    await page.keyboard.press('ArrowLeft');
+    await carte.locator('svg.courbe-poids ~ .bulle').getByText(/moy\./).waitFor();
+
+    // Poids cible : écart, ligne en pointillés, date estimée ; puis retrait avec « Annuler »
+    await carte.getByRole('button', { name: 'Fixer le poids cible' }).click();
+    const feuille = page.locator('[data-feuille-cible]');
+    await feuille.getByLabel('Le poids que tu vises').fill('73');
+    await feuille.getByRole('button', { name: 'Enregistrer' }).click();
+    const bloc = carte.locator('[data-cible]');
+    await bloc.getByText(/^Encore \+\d+(,\d)? kg$/).waitFor();
+    assert.match(await bloc.innerText(), /Cible 73 kg\. Vers \S+ \d{4} à ce rythme \(\+0,\d\u00a0kg\/sem\.\)/);
+    await carte.locator('[data-ligne-cible]').waitFor({ state: 'attached' });
+    assert.equal((await donnees()).poidsCible, 73);
+    await carte.getByRole('button', { name: 'Modifier le poids cible' }).click();
+    assert.equal(await feuille.getByLabel('Le poids que tu vises').inputValue(), '73');
+    await feuille.getByRole('button', { name: 'Retirer la cible' }).click();
+    await bloc.getByText('Pas de poids cible').waitFor();
+    await page.locator('.toast', { hasText: 'Poids cible retiré' }).getByRole('button', { name: 'Annuler' }).click();
+    await bloc.getByText(/^Encore/).waitFor();
+
+    // Réglages : changer le poids de corps note la pesée du jour
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    const champ = page.getByLabel('Poids de corps');
+    assert.equal(await champ.inputValue(), '71,4');
+    await champ.fill('72');
+    await champ.press('Enter');
+    await page.getByText('Poids de corps enregistré').waitFor();
+    d = await donnees();
+    assert.deepEqual([d.pesees.length, d.pesees.at(-1).kg, d.profil.poidsCorps], [22, 72, 72]);
     await ctx.close();
     assert.deepEqual(erreurs, []);
   },

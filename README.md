@@ -10,7 +10,8 @@ En ligne : https://tamalou25.github.io/muscu/
 - **Séance** : séries kg × reps, chrono, minuteur de repos, records détectés en direct.
 - **Repos (V3)** : prochain exercice, photos animées du mouvement, consignes qui défilent, bouton « Voir en vidéo » (recherche YouTube).
 - **Progrès** : courbe du max estimé, année à la salle, volume par semaine, records, historique, objectifs poids × reps avec date estimée. Widgets à réordonner ou masquer.
-- **Niveaux de force (V4)** : silhouette colorée par muscle, 5 niveaux de Débutant à Élite (avec le poids de corps saisi dans Réglages).
+- **Poids de corps** : pesée du jour depuis Progrès (une par jour, corrigeable), courbe avec moyenne sur 7 jours, rythme en kg par semaine, poids cible facultatif avec date estimée. La dernière pesée alimente les niveaux de force.
+- **Niveaux de force (V4)** : silhouette colorée par muscle, 5 niveaux de Débutant à Élite (avec la dernière pesée, ou le poids de corps saisi dans Réglages).
 - **Rappels de séance** : dans Réglages, « Ajouter à mon agenda » crée un rappel chaque semaine (fichier .ics) pour les jours du programme, avec alerte 15 min avant.
 - **Exercices** : 161 exercices par muscle, filtrés selon ton matériel.
 - Thème Auto / Clair / Sombre. Hors ligne après la 1re visite, installable sur l'écran d'accueil.
