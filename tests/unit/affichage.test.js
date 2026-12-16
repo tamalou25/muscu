@@ -81,6 +81,14 @@ describe('préférences d’affichage (séparées des données)', () => {
     expect(lirePrefs(b).theme).toBe('sombre');
     expect(b.getItem('muscu.v2')).toBe('DONNEES');
   });
+  it('conseils pendant le repos : affichés par défaut, masquage gardé', () => {
+    const b = memoire();
+    expect(lirePrefs(b).conseilsRepos).toBe(true);
+    ecrirePrefs(b, { ...PREFS_DEFAUT, conseilsRepos: false });
+    expect(lirePrefs(b).conseilsRepos).toBe(false);
+    b.setItem('muscu.ui', JSON.stringify({ conseilsRepos: 'oui' }));
+    expect(lirePrefs(b).conseilsRepos).toBe(true);
+  });
   it('thème inconnu → auto', () => {
     const b = memoire();
     b.setItem('muscu.ui', JSON.stringify({ theme: 'violet' }));

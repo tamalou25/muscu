@@ -6,6 +6,7 @@
   import { nombre, kg } from '../lib/format.js';
   import { serieRecord, objectifsDeSerie, valeurSerie } from '../lib/objectifs.js';
   import { recapCourant } from '../lib/recap.svelte.js';
+  import { complet, prochaineEtape } from '../lib/repos.js';
   import { debloquerSon, vibrer, garderEcranAllume, libererEcran } from '../lib/son.js';
   import CarteExercice from '../composants/CarteExercice.svelte';
   import BandeauRepos, { repos, lancerRepos } from '../composants/BandeauRepos.svelte';
@@ -36,8 +37,8 @@
 
   const estTest = (x) => x.prescription.mode === 'test';
   const sansPoids = (x) => x.prescription.mode === 'reps' || (estTest(x) && modeReps(PAR_ID.get(x.exId)));
-  const complet = (x) => (estTest(x) ? x.testFini : x.series.length > 0 && x.series.every((s) => s.fait));
   const tousFinis = $derived(b ? b.exercices.every(complet) : false);
+  const prochain = $derived(prochaineEtape(b, PAR_ID));
 
   function suivant(d, depuis) {
     const ex = d.brouillon.exercices;
@@ -171,7 +172,8 @@
 </script>
 
 {#if b}
-  <div class="ecran" data-ecran="seance">
+  <!-- Pendant le repos, assez de place en bas pour faire défiler la page au-dessus du bandeau -->
+  <div class="ecran" data-ecran="seance" style:padding-bottom={repos.actif ? `calc(${Math.max(68, repos.hauteur) + 32}px + var(--bas))` : null}>
     <header>
       <button class="rond" aria-label="Quitter la séance" onclick={() => (quitter = true)}><Icone nom="croix" /></button>
       <div class="titre">
@@ -210,7 +212,7 @@
     </div>
   </div>
 
-  <BandeauRepos />
+  <BandeauRepos {prochain} />
   <FeuilleRir ouverte={rirPour !== null} onchoix={choisirRir} />
 
   <Feuille ouverte={confirmerFin} titre="Terminer maintenant ?" onfermer={() => (confirmerFin = false)}>

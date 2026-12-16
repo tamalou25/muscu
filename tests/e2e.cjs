@@ -62,6 +62,19 @@ const scenarios = {
     // Exercice 1 : séance test (montée en charge)
     await page.locator('.carte-active').getByText('Séance test').waitFor();
     await serie(page, 10, 15);
+    // Pendant le repos : prochaine série, conseil de l'exercice, recherche vidéo ; repli gardé
+    const bandeau = page.getByRole('timer');
+    const nom = await page.locator('.carte-active h2').innerText();
+    await bandeau.getByText('Ensuite · Séance test, série 2').waitFor();
+    assert.equal(await bandeau.locator('strong').innerText(), nom);
+    assert.ok((await bandeau.locator('.texte-conseil').innerText()).length > 3, 'un conseil est affiché');
+    const lien = await bandeau.getByRole('link', { name: 'Voir en vidéo' }).getAttribute('href');
+    assert.equal(lien, `https://www.youtube.com/results?search_query=${encodeURIComponent(nom + ' technique')}`);
+    await bandeau.getByRole('button', { name: 'Masquer les conseils' }).click();
+    await bandeau.locator('.conseils').waitFor({ state: 'detached' });
+    assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('muscu.ui'))).conseilsRepos, false);
+    await bandeau.getByRole('button', { name: 'Afficher les conseils' }).click();
+    await bandeau.locator('.conseils').waitFor();
     await passerRepos(page);
     assert.equal(await page.locator('.carte-active .serie:not([data-fait="true"]) input.poids').first().inputValue(), '12');
     await serie(page, null, 12);
@@ -289,6 +302,8 @@ const scenarios = {
     if (await ligne.locator('input.poids').count()) await ligne.locator('input.poids').fill('12');
     await ligne.locator('input.reps').fill('12');
     await ligne.locator('button.valider').click();
+    // Le bandeau de repos (conseils dépliés) cache le bas : on fait défiler comme au doigt
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole('button', { name: 'Terminer la séance' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Terminer et enregistrer' }).click();
     await page.locator('[data-ecran="recap"]').waitFor();

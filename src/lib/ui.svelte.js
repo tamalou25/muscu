@@ -24,6 +24,12 @@ export function choisirTheme(t) {
   appliquerTheme();
 }
 
+/** Conseils et vidéo dans le bandeau de repos : affichés ou repliés. */
+export function basculerConseils() {
+  ui.conseilsRepos = !ui.conseilsRepos;
+  ecrirePrefs(undefined, $state.snapshot(ui));
+}
+
 /** Widgets d'un onglet, dans l'ordre, avec leur visibilité. */
 export function widgets(onglet) {
   return normaliser(ui.widgets[onglet], WIDGETS[onglet]);

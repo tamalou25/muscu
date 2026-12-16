@@ -2,7 +2,7 @@
 const CLE = 'muscu.ui';
 const THEMES = ['auto', 'clair', 'sombre'];
 
-export const PREFS_DEFAUT = { theme: 'auto', widgets: {} };
+export const PREFS_DEFAUT = { theme: 'auto', widgets: {}, conseilsRepos: true };
 
 export function lirePrefs(backend = globalThis.localStorage) {
   try {
@@ -11,6 +11,7 @@ export function lirePrefs(backend = globalThis.localStorage) {
     return {
       theme: THEMES.includes(brut.theme) ? brut.theme : 'auto',
       widgets: brut.widgets && typeof brut.widgets === 'object' ? brut.widgets : {},
+      conseilsRepos: brut.conseilsRepos !== false,
     };
   } catch {
     return structuredClone(PREFS_DEFAUT);
