@@ -1,8 +1,10 @@
-// Préférences d'affichage (thème, widgets), stockées à part des données d'entraînement.
+// Préférences d'affichage (thème, widgets, heure du rappel), stockées à part des données d'entraînement.
+import { heureValide, HEURE_DEFAUT } from './rappels.js';
+
 const CLE = 'muscu.ui';
 const THEMES = ['auto', 'clair', 'sombre'];
 
-export const PREFS_DEFAUT = { theme: 'auto', widgets: {}, conseilsRepos: true };
+export const PREFS_DEFAUT = { theme: 'auto', widgets: {}, conseilsRepos: true, heureRappel: HEURE_DEFAUT };
 
 export function lirePrefs(backend = globalThis.localStorage) {
   try {
@@ -12,6 +14,7 @@ export function lirePrefs(backend = globalThis.localStorage) {
       theme: THEMES.includes(brut.theme) ? brut.theme : 'auto',
       widgets: brut.widgets && typeof brut.widgets === 'object' ? brut.widgets : {},
       conseilsRepos: brut.conseilsRepos !== false,
+      heureRappel: heureValide(brut.heureRappel) ? brut.heureRappel : HEURE_DEFAUT,
     };
   } catch {
     return structuredClone(PREFS_DEFAUT);

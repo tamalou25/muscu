@@ -30,6 +30,12 @@ export function basculerConseils() {
   ecrirePrefs(undefined, $state.snapshot(ui));
 }
 
+/** Heure des rappels de séance (« HH:MM »), gardée pour la prochaine fois. */
+export function choisirHeureRappel(h) {
+  ui.heureRappel = h;
+  ecrirePrefs(undefined, $state.snapshot(ui));
+}
+
 /** Widgets d'un onglet, dans l'ordre, avec leur visibilité. */
 export function widgets(onglet) {
   return normaliser(ui.widgets[onglet], WIDGETS[onglet]);
