@@ -27,7 +27,7 @@ export function apercu(profil, rng = Math.random) {
 /** Enregistre le profil et le programme choisi. */
 export function adopter(d, profil, programme) {
   const ancien = d.programme;
-  d.profil = { ...profil, jours: [...profil.jours].sort((a, b) => a - b) };
+  d.profil = { ...profil, poidsCorps: profil.poidsCorps ?? d.profil?.poidsCorps ?? null, jours: [...profil.jours].sort((a, b) => a - b) };
   d.programme = {
     ...structuredClone(programme), semaine: 1, index: 0,
     cycle: ancien ? ancien.cycle + 1 : 1, aVarier: ancien?.aVarier ?? [], variantes: {},

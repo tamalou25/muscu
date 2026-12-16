@@ -9,6 +9,7 @@
   import Icone from '../composants/Icone.svelte';
   import { toast } from '../composants/Toast.svelte';
   import { ui, choisirTheme } from '../lib/ui.svelte.js';
+  import { lirePoidsCorps } from '../lib/niveaux.js';
 
   const THEMES = [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']];
 
@@ -54,6 +55,15 @@
     toast(res.ok ? 'Import réussi' : res.erreur);
   }
 
+  let poids = $state(d.profil?.poidsCorps ? String(d.profil.poidsCorps).replace('.', ',') : '');
+  function enregistrerPoids() {
+    if (poids.trim() === '') { maj((x) => { x.profil.poidsCorps = null; }); return; }
+    const p = lirePoidsCorps(poids);
+    if (p === null) return toast('Entre un poids entre 30 et 250 kg');
+    maj((x) => { x.profil.poidsCorps = p; });
+    toast('Poids de corps enregistré');
+  }
+
   function toutEffacer() {
     effacer = false;
     stockage.effacer();
@@ -94,6 +104,15 @@
     </section>
 
     <section class="carte">
+      <h2><label for="reglage-poids">Poids de corps</label></h2>
+      <div class="poids">
+        <input id="reglage-poids" inputmode="decimal" placeholder="ex. 60" bind:value={poids} onchange={enregistrerPoids} autocomplete="off" />
+        <span>kg</span>
+      </div>
+      <p class="aide apres">Sert à calculer tes niveaux de force (Progrès). Mets-le à jour de temps en temps.</p>
+    </section>
+
+    <section class="carte">
       <h2>Apparence</h2>
       <div class="choix trois" role="radiogroup" aria-label="Apparence">
         {#each THEMES as [v, t]}
@@ -120,7 +139,7 @@
       <Bouton variante="danger" large onclick={() => (effacer = true)}><Icone nom="poubelle" taille={18} /> Tout effacer</Bouton>
     </section>
 
-    <p class="version">Muscu v2, <a href="licences.txt" target="_blank" rel="noopener">crédits et licences</a></p>
+    <p class="version">Muscu v4, <a href="licences.txt" target="_blank" rel="noopener">crédits et licences</a></p>
   </div>
 
   <Feuille ouverte={refaire} titre="Modifier le programme ?" onfermer={() => (refaire = false)}>
@@ -166,6 +185,8 @@
   .choix label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .aide { margin: -4px 0 14px; color: var(--doux); font-size: 14px; }
   .aide.apres { margin: 10px 0 0; font-size: var(--t-petit); }
+  .poids { display: flex; align-items: center; gap: var(--e-2); color: var(--doux); font-weight: var(--g-fort); }
+  .poids input { width: 110px; min-height: 48px; border-radius: var(--r-champ); border: 1px solid var(--bord); background: var(--creux); padding: 0 14px; font-size: var(--t-base); font-weight: var(--g-noir); color: var(--encre); }
   .pile { display: flex; flex-direction: column; gap: var(--e-2); }
   .texte { margin: -6px 0 18px; color: var(--doux); }
   .version { text-align: center; color: var(--pale); font-size: var(--t-legende); margin-top: var(--e-6); }

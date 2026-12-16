@@ -15,6 +15,7 @@
   import FeuillePersonnaliser from '../composants/FeuillePersonnaliser.svelte';
   import CarteObjectifs from '../composants/CarteObjectifs.svelte';
   import FeuilleObjectif from '../composants/FeuilleObjectif.svelte';
+  import CarteNiveaux from '../composants/CarteNiveaux.svelte';
 
   const d = $derived(etat.d);
   const semaines = $derived(volumeParSemaine(d.seances, new Date(), 8));
@@ -113,6 +114,8 @@
         </section>
       {:else if w.id === 'objectifs'}
         <CarteObjectifs onnouveau={() => (objectif = { ouverte: true, choisi: null })} onmodifier={(o) => (objectif = { ouverte: true, choisi: o })} />
+      {:else if w.id === 'niveaux'}
+        <CarteNiveaux />
       {:else if w.id === 'annee'}
         <section class="carte" data-annee>
           <div class="titre-carte">

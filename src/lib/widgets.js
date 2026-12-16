@@ -16,6 +16,7 @@ export const WIDGETS = {
     { id: 'resume', nom: 'Chiffres clés' },
     { id: 'courbe', nom: 'Courbe de force' },
     { id: 'objectifs', nom: 'Mes objectifs' },
+    { id: 'niveaux', nom: 'Niveaux de force' },
     { id: 'annee', nom: 'Ton année à la salle' },
     { id: 'corps', nom: 'Muscles travaillés (4 semaines)' },
     { id: 'volume', nom: 'Volume par semaine' },
