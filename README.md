@@ -35,8 +35,8 @@ npm run build && npm run e2e      # parcours complets dans Chromium (tests/e2e.c
 ```
 
 - Les e2e lancent eux-mêmes `vite preview` sur le port 4173 : il doit être libre.
-- Playwright n'est pas encore dans les dépendances. La 1re fois : `npm i --no-save playwright && npx playwright install chromium`.
-- Une seule étape : `ETAPES=seance npm run e2e` (étapes : questionnaire, seance, ecrans, objectifs, migration, affichage).
+- La 1re fois, installer le navigateur : `npx playwright install chromium`.
+- Une seule étape : `ETAPES=seance npm run e2e` (liste des étapes : `ETAPES`, en haut de `tests/e2e.cjs`).
 
 ## Déploiement
 
@@ -44,8 +44,8 @@ GitHub Actions (`.github/workflows/pages.yml`) :
 
 | Quand | Ce qui tourne |
 |---|---|
-| Chaque PR | `npm test` + `npm run build`. Rien n'est mis en ligne. |
-| Push sur `main` | Les mêmes étapes, puis publication sur GitHub Pages. |
+| Chaque PR | `npm test`, `npm run build`, puis les e2e. Rien n'est mis en ligne. |
+| Push sur `main` | Les mêmes étapes, puis publication sur GitHub Pages. Un test en échec bloque la mise en ligne. |
 
 Fusionner sur `main` = mettre le site en ligne.
 
