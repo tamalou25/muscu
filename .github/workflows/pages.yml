@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Tests de parcours dans un navigateur : un échec bloque la PR et la mise en ligne
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       # Artefact Pages uniquement hors PR (main ou lancement manuel)
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
