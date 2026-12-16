@@ -10,7 +10,7 @@ const profil = { materiel: ['halteres'], jours: [0, 2, 4], duree: 45, repos: 90 
 
 test('vide au départ', () => {
   const d = creerStockage(memoire()).lire();
-  expect(d).toEqual({ version: 2, profil: null, programme: null, seances: [], brouillon: null });
+  expect(d).toEqual({ version: 2, profil: null, programme: null, seances: [], brouillon: null, objectifs: [] });
 });
 
 test('migration v1 → v2, v1 intacte', () => {
@@ -77,4 +77,31 @@ test('import refusé si la position du programme sort des séances', () => {
   const d = { version: 2, profil, seances: [], brouillon: null,
     programme: { decoupage: 3, seances: [{ cle: 'P', nom: 'P', exercices: [] }], cycle: 1, semaine: 1, index: 5, aVarier: [] } };
   expect(st.importer(JSON.stringify(d)).ok).toBe(false);
+});
+
+const objectif = { id: 'o1', exId: 'pompes', poids: 0, reps: 20, creeLe: '2026-12-11T18:00:00.000Z' };
+
+test('les objectifs sont dans la sauvegarde (export puis import)', () => {
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  a.ecrire((d) => { d.profil = profil; d.objectifs = [objectif]; });
+  const b = creerStockage(memoire());
+  expect(b.importer(a.exporter())).toEqual({ ok: true });
+  expect(b.lire().objectifs).toEqual([objectif]);
+});
+
+test('import d\'une sauvegarde sans objectifs : liste vide', () => {
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  a.ecrire((d) => { d.profil = profil; delete d.objectifs; });
+  const b = creerStockage(memoire());
+  b.ecrire((d) => { d.objectifs = [objectif]; });
+  expect(b.importer(a.exporter())).toEqual({ ok: true });
+  expect(b.lire().objectifs).toEqual([]);
+});
+
+test('import refusé si un objectif est abîmé', () => {
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  for (const abime of [{ ...objectif, exId: 3 }, { ...objectif, reps: 0 }, { ...objectif, poids: -1 }, { ...objectif, creeLe: 'hier' }, null]) {
+    a.ecrire((d) => { d.profil = profil; d.objectifs = [abime]; });
+    expect(creerStockage(memoire()).importer(a.exporter())).toEqual({ ok: false, erreur: 'Objectifs invalides dans le fichier.' });
+  }
 });

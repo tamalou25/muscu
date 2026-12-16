@@ -40,9 +40,13 @@ describe('widgets', () => {
   it('sans réglage : ordre du catalogue, tout visible', () => {
     expect(normaliser(undefined, cat)).toEqual([{ id: 'a', visible: true }, { id: 'b', visible: true }, { id: 'c', visible: true }]);
   });
-  it('garde l’ordre enregistré, ajoute les nouveaux, retire les inconnus, force les fixes visibles', () => {
-    const sauve = [{ id: 'c', visible: false }, { id: 'zz', visible: true }, { id: 'b', visible: false }];
+  it('garde l’ordre enregistré, retire les inconnus, force les fixes visibles', () => {
+    const sauve = [{ id: 'c', visible: false }, { id: 'zz', visible: true }, { id: 'b', visible: false }, { id: 'a', visible: true }];
     expect(normaliser(sauve, cat)).toEqual([{ id: 'c', visible: false }, { id: 'b', visible: true }, { id: 'a', visible: true }]);
+  });
+  it('un nouveau widget arrive juste après celui qui le précède dans le catalogue (en tête s’il est le premier)', () => {
+    expect(normaliser([{ id: 'c', visible: true }, { id: 'a', visible: false }], cat).map((w) => w.id)).toEqual(['c', 'a', 'b']);
+    expect(normaliser([{ id: 'c', visible: true }, { id: 'b', visible: true }], cat).map((w) => w.id)).toEqual(['a', 'c', 'b']);
   });
   it('déplace un widget d’un cran, sans sortir de la liste', () => {
     const l = normaliser(undefined, cat);
