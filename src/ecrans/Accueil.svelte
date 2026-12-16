@@ -88,7 +88,7 @@
           {/each}
         </div>
         <p class="serie" class:active={serie.actuelle > 0} data-serie>
-          <Icone nom="flamme" taille={18} />
+          <span class="flamme" aria-hidden="true"><Icone nom="flamme" taille={18} /></span>
           <span class="serie-txt">
             {#if serie.actuelle > 0}
               <strong>{semainesTxt(serie.actuelle)}</strong>
@@ -101,17 +101,17 @@
       </section>
     {:else if w.id === 'seance'}
       {#if d.brouillon}
-        <article class="carte principale">
+        <article class="principale heros">
           <p class="surtitre">En cours</p>
           <h2>{d.brouillon.nom}</h2>
           <p class="doux">Commencée, tes séries sont sauvegardées.</p>
-          <Bouton variante="principal" large onclick={() => (location.hash = '#/seance')}>Reprendre la séance <Icone nom="fleche" /></Bouton>
+          <Bouton variante="blanc" large onclick={() => (location.hash = '#/seance')}>Reprendre la séance <Icone nom="fleche" /></Bouton>
         </article>
       {:else}
         {#if jour.reprise}
           <div class="info"><Icone nom="info" /> <span>Plus de 2 semaines sans séance : on reprend à −10 % pour repartir en douceur.</span></div>
         {/if}
-        <article class="carte principale">
+        <article class="principale heros">
           <div class="tete">
             <div>
               <p class="surtitre">Séance {d.programme.index + 1} sur {N} de la semaine</p>
@@ -127,7 +127,7 @@
               </li>
             {/each}
           </ul>
-          <Bouton variante="sombre" large onclick={commencer}>Commencer la séance <Icone nom="fleche" /></Bouton>
+          <Bouton variante="blanc" large onclick={commencer}>Commencer la séance <Icone nom="fleche" /></Bouton>
         </article>
       {/if}
 
@@ -211,7 +211,9 @@
   .doux { color: var(--doux); margin: var(--e-1) 0 14px; font-size: var(--t-corps); }
   .petit-doux { color: var(--doux); font-size: var(--t-petit); font-weight: var(--g-normal); }
   .carte { background: var(--carte); border-radius: var(--r-carte); padding: 18px; box-shadow: var(--ombre); margin-top: var(--e-4); }
-  .principale { padding: var(--e-5); }
+  .principale { border-radius: var(--r-carte); padding: var(--e-5); margin-top: var(--e-4); }
+  .principale h2 { font-size: 30px; letter-spacing: -.03em; }
+  .principale .duree { color: var(--sur-heros); }
   .tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e-3); }
   .duree { display: inline-flex; align-items: center; gap: var(--e-1); font-size: var(--t-petit); font-weight: var(--g-fort); color: var(--doux); background: var(--creux); border-radius: var(--r-pilule); padding: 6px 10px; white-space: nowrap; }
   ul { list-style: none; margin: 14px 0 18px; padding: 0; }
@@ -223,11 +225,13 @@
 
   .semaine-carte { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-4); padding: var(--e-4); }
   .serie { flex-basis: 100%; display: flex; align-items: center; gap: var(--e-3); margin: 0; padding-top: var(--e-3); border-top: 1px solid var(--bord-doux); font-size: var(--t-petit); color: var(--doux); }
-  .serie :global(svg) { color: var(--pale); flex: none; }
-  .serie.active :global(svg) { color: var(--record); }
-  .serie strong { color: var(--encre); font-weight: var(--g-noir); }
+  .flamme { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--creux); color: var(--pale); display: flex; align-items: center; justify-content: center; }
+  .serie.active .flamme { background: var(--record-doux); color: var(--record); animation: braise 2.4s ease-in-out infinite; }
+  @keyframes braise { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--record) 14%, transparent); } }
+  .flamme :global(svg) { width: 22px; height: 22px; }
+  .serie strong { color: var(--encre); font-weight: var(--g-noir); font-size: var(--t-corps); }
+  .serie.active strong { color: var(--record); }
   .serie-txt { display: flex; flex-direction: column; line-height: 1.3; }
-  .serie :global(svg) { width: 22px; height: 22px; }
   .anneau { position: relative; width: 76px; height: 76px; flex: none; }
   .anneau .piste { fill: none; stroke: var(--creux); stroke-width: 8; }
   .anneau .plein { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--courbe-sortie); animation: remplit 900ms var(--courbe-sortie) both; }

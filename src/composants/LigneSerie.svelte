@@ -1,7 +1,7 @@
 <script>
   import Icone from './Icone.svelte';
   /** Une ligne de série : poids (sauf poids du corps), reps, bouton ✓. */
-  let { numero, serie, sansPoids = false, repsVisees = '', courante = false, onpoids, onreps, onvalider } = $props();
+  let { numero, serie, sansPoids = false, repsVisees = '', courante = false, record = null, onpoids, onreps, onvalider } = $props();
 </script>
 
 <div class="serie" class:courante data-fait={serie.fait ? 'true' : 'false'}>
@@ -24,6 +24,9 @@
     <Icone nom="check" taille={22} epaisseur={3} />
   </button>
 </div>
+{#if record}
+  <p class="record" data-record-direct><span class="pastille"><Icone nom="trophee" taille={14} /></span> {record}</p>
+{/if}
 {#if serie.aFond}
   <p class="afond"><Icone nom="eclair" taille={14} /> Dernière série à fond : fais-en le plus possible</p>
 {/if}
@@ -48,5 +51,9 @@
   .valider.fait { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); animation: pop var(--d-moyen) var(--courbe-ressort); }
   @keyframes pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
   [data-fait='true'] input { background: var(--accent-doux); border-color: transparent; color: var(--accent-fort); }
+  .record { margin: 2px 0 var(--e-2) 30px; display: flex; align-items: center; gap: var(--e-2); font-size: 13px; font-weight: var(--g-noir); color: var(--record); animation: record 700ms var(--courbe-ressort) both; }
+  .record .pastille { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--record-doux); display: flex; align-items: center; justify-content: center; }
+  @keyframes record { 0% { opacity: 0; transform: translateY(-4px) scale(.9); } 60% { opacity: 1; transform: scale(1.04); } }
+  [data-fait='true']:has(+ .record) input { background: var(--record-doux); color: var(--record); }
   .afond { margin: 0 0 var(--e-1) 30px; font-size: 12.5px; font-weight: var(--g-fort); color: var(--accent); display: flex; align-items: center; gap: var(--e-1); }
 </style>

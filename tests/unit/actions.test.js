@@ -99,3 +99,24 @@ test('refaire le programme pendant une séance : la 1re séance du nouveau progr
   expect(d.programme.index).toBe(0);
   expect(d.seances).toHaveLength(1);
 });
+
+test('terminer : le récap liste les objectifs atteints pendant la séance', () => {
+  const d = vide();
+  A.configurer(d, profil, zero);
+  A.demarrerSeance(d, lundi);
+  const exId = d.brouillon.exercices[0].exId;
+  const avant = { id: 'deja', exId, poids: 10, reps: 5, creeLe: lundi.toISOString() };
+  d.seances.push({ id: 'x', date: '2026-12-01T10:00:00.000Z', type: 'P', programme: null, exercices: [{ exId, test: false, rir: null, series: [{ poids: 10, reps: 5 }] }] });
+  d.objectifs = [avant, { id: 'o', exId, poids: 20, reps: 9, creeLe: lundi.toISOString() }, { id: 'trop', exId, poids: 40, reps: 9, creeLe: lundi.toISOString() }];
+  toutFaire(d);
+  const r = A.terminerSeance(d, lundi);
+  expect(r.recap.objectifs).toEqual([{ exId, poids: 20, reps: 9 }]);
+});
+
+test('terminer sans objectifs (anciennes données) : liste vide', () => {
+  const d = vide();
+  A.configurer(d, profil, zero);
+  A.demarrerSeance(d, lundi);
+  toutFaire(d);
+  expect(A.terminerSeance(d, lundi).recap.objectifs).toEqual([]);
+});

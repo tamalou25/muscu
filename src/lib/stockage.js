@@ -4,7 +4,7 @@ const CLE = 'muscu.v2';
 const CLE_V1 = 'muscu.v1';
 const MATERIEL_OK = new Set(MATERIEL.map((m) => m.key));
 
-const vide = () => ({ version: 2, profil: null, programme: null, seances: [], brouillon: null });
+const vide = () => ({ version: 2, profil: null, programme: null, seances: [], brouillon: null, objectifs: [] });
 
 /** Convertit une sauvegarde v1 (version 1) au format v2. */
 function depuisV1(d1) {
@@ -41,10 +41,14 @@ function erreurProgramme(p) {
   return ok ? null : 'Programme invalide.';
 }
 
+const objectifOk = (o) => o && typeof o.id === 'string' && typeof o.exId === 'string' && typeof o.poids === 'number' && o.poids >= 0 && o.poids < 1000 &&
+  Number.isInteger(o.reps) && o.reps >= 1 && o.reps < 1000 && dateOk(o.creeLe);
+
 /** Message d'erreur, ou null si la sauvegarde v2 est valide. */
 function erreur(d) {
   if (!d || typeof d !== 'object' || d.version !== 2) return 'Ce fichier n\'est pas une sauvegarde de Muscu.';
   if (!Array.isArray(d.seances) || !d.seances.every(seanceOk)) return 'Séances invalides dans le fichier.';
+  if (d.objectifs !== undefined && !(Array.isArray(d.objectifs) && d.objectifs.every(objectifOk))) return 'Objectifs invalides dans le fichier.';
   return erreurProfil(d.profil ?? null) ?? erreurProgramme(d.programme);
 }
 
@@ -102,6 +106,7 @@ export function creerStockage(backend = globalThis.localStorage) {
         cur.profil = d.profil ?? null;
         cur.programme = d.programme ?? null;
         cur.seances = d.seances;
+        cur.objectifs = d.objectifs ?? [];
         cur.brouillon = null;
       });
       return { ok: true };

@@ -13,6 +13,8 @@
   import Annee from '../composants/Annee.svelte';
   import Bouton from '../composants/Bouton.svelte';
   import FeuillePersonnaliser from '../composants/FeuillePersonnaliser.svelte';
+  import CarteObjectifs from '../composants/CarteObjectifs.svelte';
+  import FeuilleObjectif from '../composants/FeuilleObjectif.svelte';
 
   const d = $derived(etat.d);
   const semaines = $derived(volumeParSemaine(d.seances, new Date(), 8));
@@ -54,6 +56,7 @@
   const nomDe = (id) => { const s = d.seances.find((x) => x.id === id); return s ? nomSeance(d, s.type) : 'Séance'; };
 
   let personnaliser = $state(false);
+  let objectif = $state({ ouverte: false, choisi: null });
   const blocs = $derived(widgets('progres').filter((w) => w.visible));
 </script>
 
@@ -87,7 +90,7 @@
           <div class="stat"><span class="val"><Nombre valeur={cetteSemaine.volume} format={volumeTexte} /></span><span class="lib">volume semaine</span></div>
         </div>
       {:else if w.id === 'courbe'}
-        <section class="carte">
+        <section class="force heros">
           {#if principal}
             <div class="force-tete">
               <div>
@@ -108,6 +111,8 @@
             <p class="petit-vide">La courbe apparaît quand un exercice a été fait 2 fois.</p>
           {/if}
         </section>
+      {:else if w.id === 'objectifs'}
+        <CarteObjectifs onnouveau={() => (objectif = { ouverte: true, choisi: null })} onmodifier={(o) => (objectif = { ouverte: true, choisi: o })} />
       {:else if w.id === 'annee'}
         <section class="carte" data-annee>
           <div class="titre-carte">
@@ -171,6 +176,7 @@
   {/if}
 </div>
 
+<FeuilleObjectif ouverte={objectif.ouverte} objectif={objectif.choisi} onfermer={() => (objectif = { ...objectif, ouverte: false })} />
 <FeuillePersonnaliser onglet="progres" titre="Personnaliser l'écran" ouverte={personnaliser} onfermer={() => (personnaliser = false)} />
 
 <style>
@@ -194,6 +200,9 @@
   .val { font-size: var(--t-titre-2); font-weight: var(--g-noir); letter-spacing: -.03em; }
   .lib { font-size: var(--t-legende); color: var(--doux); font-weight: var(--g-normal); text-align: center; }
 
+  .force { border-radius: var(--r-carte); padding: 18px; margin-top: var(--e-3); }
+  .force .hero.hausse { color: var(--sur-heros); }
+  .force .choix-periode button[aria-pressed='true'] { background: var(--sur-heros); color: var(--heros-2); box-shadow: 0 2px 6px rgba(10, 16, 50, .25); }
   .force-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e-3); margin-bottom: var(--e-2); }
   .force-tete .surtitre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
   .hero { margin: 2px 0 0; font-size: var(--t-chiffre); font-weight: var(--g-noir); letter-spacing: var(--tres-serre); line-height: 1; }

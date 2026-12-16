@@ -1,5 +1,5 @@
 <script>
-  /** variante : principal | sombre | secondaire | fantome | danger */
+  /** variante : principal | sombre | blanc (sur carte héros) | secondaire | fantome | danger */
   let { variante = 'secondaire', large = false, petit = false, disabled = false, type = 'button', label = undefined, onclick, children } = $props();
 </script>
 
@@ -21,6 +21,8 @@
   .principal { background: var(--accent); color: var(--sur-accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent); }
   .principal:active:not(:disabled) { background: var(--accent-fort); }
   .sombre { background: var(--inverse); color: var(--sur-inverse); box-shadow: 0 6px 18px rgba(18, 20, 23, .16); }
+  .blanc { background: var(--sur-heros); color: var(--heros-2); box-shadow: 0 8px 20px -6px rgba(10, 16, 50, .35); }
+  .blanc:active:not(:disabled) { background: var(--sur-heros-doux); }
   .secondaire { background: var(--carte); color: var(--encre); border: 1.5px solid var(--bord); }
   .secondaire:active:not(:disabled) { background: var(--creux); }
   .fantome { background: transparent; color: var(--accent); }

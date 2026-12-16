@@ -15,6 +15,7 @@ export const WIDGETS = {
   progres: [
     { id: 'resume', nom: 'Chiffres clés' },
     { id: 'courbe', nom: 'Courbe de force' },
+    { id: 'objectifs', nom: 'Mes objectifs' },
     { id: 'annee', nom: 'Ton année à la salle' },
     { id: 'corps', nom: 'Muscles travaillés (4 semaines)' },
     { id: 'volume', nom: 'Volume par semaine' },
@@ -23,7 +24,7 @@ export const WIDGETS = {
   ],
 };
 
-/** Liste [{id, visible}] : ordre enregistré, nouveaux widgets ajoutés à la fin, inconnus retirés, fixes toujours visibles. */
+/** Liste [{id, visible}] : ordre enregistré, nouveaux widgets insérés à leur place, inconnus retirés, fixes toujours visibles. */
 export function normaliser(sauve, catalogue) {
   const connus = new Map(catalogue.map((w) => [w.id, w]));
   const liste = [];
@@ -31,7 +32,12 @@ export function normaliser(sauve, catalogue) {
     if (!connus.has(w?.id) || liste.some((x) => x.id === w.id)) continue;
     liste.push({ id: w.id, visible: connus.get(w.id).fixe ? true : w.visible !== false });
   }
-  for (const w of catalogue) if (!liste.some((x) => x.id === w.id)) liste.push({ id: w.id, visible: true });
+  // Nouveau widget : juste après celui qui le précède dans le catalogue, en tête s'il est le premier.
+  catalogue.forEach((w, k) => {
+    if (liste.some((x) => x.id === w.id)) return;
+    const avant = k === 0 ? -1 : liste.findIndex((x) => x.id === catalogue[k - 1].id);
+    liste.splice(avant + 1, 0, { id: w.id, visible: true });
+  });
   return liste;
 }
 

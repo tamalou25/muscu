@@ -6,6 +6,7 @@ import { prochaineSerieTest } from './moteur/test.js';
 import { avancer, enReprise, stagne } from './moteur/cycle.js';
 import { maxCourant, record, modeReps, seancesDe, exoDans } from './moteur/e1rm.js';
 import { parsePoids, parseReps } from './saisie.js';
+import { atteintLe } from './objectifs.js';
 
 export const PAR_ID = new Map(EXERCISES.map((e) => [e.id, e]));
 const fmt = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
@@ -119,12 +120,14 @@ export function terminerSeance(d, maintenant = new Date()) {
   if (exercices.length === 0) return { ok: false, erreur: 'Aucune série validée.' };
 
   const avant = new Map(exercices.map((x) => [x.exId, record(d.seances, x.exId, PAR_ID.get(x.exId))]));
+  const ouverts = (d.objectifs ?? []).filter((o) => !atteintLe(d.seances, o));
   const seance = { id: nouvelId(), date: maintenant.toISOString(), type: b.cle, programme: b.programme, exercices };
   d.seances.push(seance);
 
   const records = exercices
     .filter((x) => avant.get(x.exId) !== null && record(d.seances, x.exId, PAR_ID.get(x.exId)) > avant.get(x.exId))
     .map((x) => x.exId);
+  const objectifs = ouverts.filter((o) => atteintLe(d.seances, o)).map(({ exId, poids, reps }) => ({ exId, poids, reps }));
 
   const courante = d.programme?.seances[d.programme.index];
   // N'avance que si le brouillon correspond bien à la séance prévue (pas après un « Modifier mon programme »)
@@ -143,6 +146,7 @@ export function terminerSeance(d, maintenant = new Date()) {
       volume: exercices.reduce((t, x) => t + x.series.reduce((u, s) => u + s.poids * s.reps, 0), 0),
       series: exercices.reduce((t, x) => t + x.series.length, 0),
       records,
+      objectifs,
       nom: b.nom,
     },
   };

@@ -3,7 +3,8 @@
   import { PAR_ID, suiteTest, terminerSeance, abandonnerSeance } from '../lib/actions.js';
   import { seancesDe, exoDans, modeReps } from '../lib/moteur/e1rm.js';
   import { parsePoids, parseReps } from '../lib/saisie.js';
-  import { nombre } from '../lib/format.js';
+  import { nombre, kg } from '../lib/format.js';
+  import { serieRecord, objectifsDeSerie, valeurSerie } from '../lib/objectifs.js';
   import { recapCourant } from '../lib/recap.svelte.js';
   import { debloquerSon, vibrer, garderEcranAllume, libererEcran } from '../lib/son.js';
   import CarteExercice from '../composants/CarteExercice.svelte';
@@ -56,6 +57,38 @@
 
   const ser = (d, i, j) => d.brouillon.exercices[i].series[j];
 
+  // Séries validées en nombres (null = pas validée), comme elles seront enregistrées
+  function validees(x) {
+    const enReps = modeReps(PAR_ID.get(x.exId));
+    return x.series.map((s) => {
+      const reps = parseReps(s.reps);
+      const poids = enReps ? 0 : parsePoids(s.poids);
+      return s.fait && reps !== null && poids !== null ? { poids, reps } : null;
+    });
+  }
+  const recordDe = (x) => serieRecord(etat.d.seances, PAR_ID.get(x.exId), validees(x));
+  function texteRecord(x) {
+    const j = recordDe(x);
+    if (j < 0) return null;
+    const ex = PAR_ID.get(x.exId);
+    return modeReps(ex) ? 'Nouveau record de reps' : `Nouveau record : ${kg(valeurSerie(ex, validees(x)[j]))} estimés sur 1 rep`;
+  }
+
+  /** Récompense immédiate : record battu ou objectif atteint par la série j qui vient d'être validée. */
+  function feter(i, j, recordAvant) {
+    const x = etat.d.brouillon.exercices[i];
+    const ex = PAR_ID.get(x.exId);
+    const series = validees(x);
+    const serie = series[j];
+    if (!serie) return;
+    const atteints = objectifsDeSerie(etat.d.objectifs, etat.d.seances, x.exId, series.filter((s, k) => s && k !== j), serie);
+    const record = recordDe(x) === j && recordAvant !== j;
+    if (!record && !atteints.length) return;
+    vibrer([60, 50, 60, 50, 140]);
+    if (record) toast(`Nouveau record : ${ex.nom}`);
+    for (const o of atteints) toast(`Objectif atteint : ${modeReps(ex) ? `${o.reps} reps` : `${nombre(o.poids)} kg × ${o.reps}`}, ${ex.nom}`);
+  }
+
   function saisirPoids(i, j, v) {
     maj((d) => { const s = ser(d, i, j); s.poids = v; if (s.fait && parsePoids(v) === null) s.fait = false; });
   }
@@ -82,6 +115,7 @@
     if (!sansPoids(x) && parsePoids(s.poids) === null) return toast('Indique le poids (ex. 12,5).');
     if (parseReps(s.reps) === null) return toast('Indique le nombre de reps.');
     vibrer(15);
+    const recordAvant = recordDe(x);
     let rir = false;
     maj((d) => {
       const y = d.brouillon.exercices[i];
@@ -94,6 +128,7 @@
         if (!rir) d.brouillon.actif = suivant(d, i);
       }
     });
+    feter(i, j, recordAvant);
     if (rir) rirPour = i;
     if (!etat.d.brouillon.exercices.every(complet)) lancerRepos(etat.d.profil.repos ?? 90);
   }
@@ -154,7 +189,7 @@
     {/if}
 
     {#each b.exercices as x, i (i)}
-      <CarteExercice {x} ex={PAR_ID.get(x.exId)} numero={i + 1} active={i === b.actif} fini={complet(x)} sansPoids={sansPoids(x)} derniere={derniere(x.exId)}
+      <CarteExercice {x} ex={PAR_ID.get(x.exId)} numero={i + 1} active={i === b.actif} fini={complet(x)} sansPoids={sansPoids(x)} derniere={derniere(x.exId)} recordIndex={recordDe(x)} texteRecord={texteRecord(x)}
         onactiver={() => maj((d) => { d.brouillon.actif = i; })}
         onpoids={(j, v) => saisirPoids(i, j, v)} onreps={(j, v) => saisirReps(i, j, v)}
         onvalider={(j) => valider(i, j)} onajouter={() => ajouterSerie(i)} />
