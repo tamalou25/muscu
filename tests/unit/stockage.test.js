@@ -10,7 +10,7 @@ const profil = { materiel: ['halteres'], jours: [0, 2, 4], duree: 45, repos: 90 
 
 test('vide au départ', () => {
   const d = creerStockage(memoire()).lire();
-  expect(d).toEqual({ version: 2, profil: null, programme: null, seances: [], brouillon: null, objectifs: [] });
+  expect(d).toEqual({ version: 2, profil: null, programme: null, seances: [], brouillon: null, objectifs: [], pesees: [], poidsCible: null });
 });
 
 test('migration v1 → v2, v1 intacte', () => {
@@ -105,4 +105,36 @@ test('import refusé si un objectif est abîmé', () => {
     a.ecrire((d) => { d.profil = profil; d.objectifs = [abime]; });
     expect(creerStockage(memoire()).importer(a.exporter())).toEqual({ ok: false, erreur: 'Objectifs invalides dans le fichier.' });
   }
+});
+
+// Valeurs fictives
+const pesees = [{ date: '2026-12-01T07:00:00.000Z', kg: 70.4 }, { date: '2026-12-03T07:00:00.000Z', kg: 70.8 }];
+
+test('pesées et poids cible dans la sauvegarde (export puis import)', () => {
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  a.ecrire((d) => { d.profil = { ...profil, poidsCorps: 70.8 }; d.pesees = pesees; d.poidsCible = 74; });
+  const b = creerStockage(memoire());
+  expect(b.importer(a.exporter())).toEqual({ ok: true });
+  expect(b.lire()).toMatchObject({ pesees, poidsCible: 74 });
+});
+
+test('ancienne sauvegarde sans pesées : historique vide, pas de cible', () => {
+  const b = memoire({ 'muscu.v2': JSON.stringify({ version: 2, profil: { ...profil, poidsCorps: 70 }, programme: null, seances: [] }) });
+  expect(creerStockage(b).lire()).toMatchObject({ pesees: [], poidsCible: null, profil: { poidsCorps: 70 } });
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  a.ecrire((d) => { d.profil = profil; delete d.pesees; delete d.poidsCible; });
+  const c = creerStockage(memoire());
+  c.ecrire((d) => { d.pesees = pesees; d.poidsCible = 74; });
+  expect(c.importer(a.exporter())).toEqual({ ok: true });
+  expect(c.lire()).toMatchObject({ pesees: [], poidsCible: null });
+});
+
+test('import refusé si une pesée ou la cible est abîmée', () => {
+  const a = creerStockage(memoire({ 'muscu.v1': JSON.stringify(v1) }));
+  for (const abime of [{ ...pesees[0], kg: 20 }, { ...pesees[0], kg: '70' }, { ...pesees[0], date: 'hier' }, null]) {
+    a.ecrire((d) => { d.profil = profil; d.pesees = [abime]; });
+    expect(creerStockage(memoire()).importer(a.exporter())).toEqual({ ok: false, erreur: 'Pesées invalides dans le fichier.' });
+  }
+  a.ecrire((d) => { d.pesees = pesees; d.poidsCible = 400; });
+  expect(creerStockage(memoire()).importer(a.exporter())).toEqual({ ok: false, erreur: 'Poids cible invalide.' });
 });

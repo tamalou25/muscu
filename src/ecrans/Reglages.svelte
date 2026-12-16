@@ -10,6 +10,7 @@
   import { toast } from '../composants/Toast.svelte';
   import { ui, choisirTheme, choisirHeureRappel } from '../lib/ui.svelte.js';
   import { lirePoidsCorps } from '../lib/niveaux.js';
+  import { noterPesee } from '../lib/poids.js';
   import { fichierRappels, texteJours, heureValide, ALERTE_MIN } from '../lib/rappels.js';
 
   const THEMES = [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']];
@@ -93,7 +94,7 @@
     if (poids.trim() === '') { maj((x) => { x.profil.poidsCorps = null; }); return; }
     const p = lirePoidsCorps(poids);
     if (p === null) return toast('Entre un poids entre 30 et 250 kg');
-    maj((x) => { x.profil.poidsCorps = p; });
+    maj((x) => noterPesee(x, p, new Date()));
     toast('Poids de corps enregistré');
   }
 
@@ -160,7 +161,7 @@
         <input id="reglage-poids" inputmode="decimal" placeholder="ex. 60" bind:value={poids} onchange={enregistrerPoids} autocomplete="off" />
         <span>kg</span>
       </div>
-      <p class="aide apres">Sert à calculer tes niveaux de force (Progrès). Mets-le à jour de temps en temps.</p>
+      <p class="aide apres">Sert à tes niveaux de force. Chaque changement compte comme la pesée du jour, dans ta courbe de poids (Progrès).</p>
     </section>
 
     <section class="carte">

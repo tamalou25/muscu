@@ -16,6 +16,7 @@
   import CarteObjectifs from '../composants/CarteObjectifs.svelte';
   import FeuilleObjectif from '../composants/FeuilleObjectif.svelte';
   import CarteNiveaux from '../composants/CarteNiveaux.svelte';
+  import CartePoids from '../composants/CartePoids.svelte';
 
   const d = $derived(etat.d);
   const semaines = $derived(volumeParSemaine(d.seances, new Date(), 8));
@@ -112,6 +113,8 @@
             <p class="petit-vide">La courbe apparaît quand un exercice a été fait 2 fois.</p>
           {/if}
         </section>
+      {:else if w.id === 'poids'}
+        <CartePoids />
       {:else if w.id === 'objectifs'}
         <CarteObjectifs onnouveau={() => (objectif = { ouverte: true, choisi: null })} onmodifier={(o) => (objectif = { ouverte: true, choisi: o })} />
       {:else if w.id === 'niveaux'}
