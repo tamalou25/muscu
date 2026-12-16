@@ -6,7 +6,7 @@ const assert = require('assert/strict');
 
 const RACINE = path.join(__dirname, '..');
 const URL_APP = 'http://localhost:4173/muscu/';
-const ETAPES = (process.env.ETAPES || 'questionnaire,seance,repos-sans-photo,ecrans,objectifs,migration,affichage').split(',');
+const ETAPES = (process.env.ETAPES || 'questionnaire,seance,repos-sans-photo,ecrans,objectifs,migration,affichage,rappels').split(',');
 
 async function nouveauContexte(browser, options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
@@ -349,6 +349,56 @@ const scenarios = {
     await page.locator('svg.barres ~ .bulle').waitFor();
     await ctx.close();
     assert.deepEqual(erreurs, []);
+  },
+
+  async rappels(browser) {
+    // Ordinateur / Android : le fichier .ics est téléchargé
+    const { ctx, page, erreurs } = await nouveauContexte(browser, { timezoneId: 'Europe/Paris' });
+    await questionnaire(page);
+    await page.getByRole('link', { name: 'Réglages' }).click();
+    const carte = page.locator('[data-rappels]');
+    await carte.getByText('Lundi, mercredi et vendredi dans ton agenda, avec une alerte 15 min avant.').waitFor();
+    assert.equal(await carte.getByLabel('Heure de la séance').inputValue(), '18:00');
+    await carte.getByLabel('Heure de la séance').fill('07:30');
+    const [dl] = await Promise.all([page.waitForEvent('download'), carte.getByRole('button', { name: 'Ajouter à mon agenda' }).click()]);
+    assert.equal(dl.suggestedFilename(), 'rappels-muscu.ics');
+    const ics = require('fs').readFileSync(await dl.path(), 'utf8');
+    const lignes = ics.replace(/\r\n /g, '').split('\r\n');
+    assert.ok(lignes.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR'));
+    assert.ok(lignes.includes('TRIGGER:-PT15M'));
+    assert.ok(lignes.includes(`URL:${URL_APP}`));
+    const debut = lignes.find((l) => l.startsWith('DTSTART:'));
+    const fin = lignes.find((l) => l.startsWith('DTEND:'));
+    assert.match(debut, /^DTSTART:\d{8}T073000$/);
+    assert.match(fin, /^DTEND:\d{8}T081500$/, 'séance de 45 min');
+    await page.getByText('Ouvre le fichier pour l’ajouter à ton agenda').waitFor();
+    await page.reload();
+    assert.equal(await page.locator('[data-rappels]').getByLabel('Heure de la séance').inputValue(), '07:30', 'heure gardée');
+    await ctx.close();
+
+    // iPhone : le fichier passe par le menu de partage, avec la marche à suivre
+    const ios = await nouveauContexte(browser, {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
+    });
+    await ios.ctx.addInitScript(() => {
+      navigator.canShare = (d) => Array.isArray(d?.files);
+      navigator.share = async (d) => {
+        const f = d.files[0];
+        window.__partage = { nom: f.name, type: f.type, texte: await f.text() };
+      };
+    });
+    await questionnaire(ios.page);
+    await ios.page.getByRole('link', { name: 'Réglages' }).click();
+    const carteIos = ios.page.locator('[data-rappels]');
+    await carteIos.getByText(/choisis Mail et envoie-toi le fichier/).waitFor();
+    await carteIos.getByRole('button', { name: 'Ajouter à mon agenda' }).click();
+    await ios.page.waitForFunction(() => window.__partage);
+    const partage = await ios.page.evaluate(() => window.__partage);
+    assert.equal(partage.nom, 'rappels-muscu.ics');
+    assert.equal(partage.type, 'text/calendar');
+    assert.match(partage.texte, /DTSTART:\d{8}T180000/);
+    await ios.ctx.close();
+    assert.deepEqual([...erreurs, ...ios.erreurs], []);
   },
 
   async questionnaire(browser) {
