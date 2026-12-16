@@ -16,6 +16,9 @@ export function texteConsigne(p) {
 export const urlImage = (image, n = 0) =>
   image ? `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${image}/${n}.jpg` : null;
 
+/** Recherche YouTube de l'exercice (pas de lien vers une vidéo précise). */
+export const urlVideo = (nom) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${nom} technique`)}`;
+
 export function dateLongue(iso) {
   return new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 }
