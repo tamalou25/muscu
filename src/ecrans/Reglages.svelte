@@ -8,8 +8,9 @@
   import Feuille from '../composants/Feuille.svelte';
   import Icone from '../composants/Icone.svelte';
   import { toast } from '../composants/Toast.svelte';
-  import { ui, choisirTheme } from '../lib/ui.svelte.js';
+  import { ui, choisirTheme, choisirHeureRappel } from '../lib/ui.svelte.js';
   import { lirePoidsCorps } from '../lib/niveaux.js';
+  import { fichierRappels, texteJours, heureValide, ALERTE_MIN } from '../lib/rappels.js';
 
   const THEMES = [['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']];
 
@@ -24,16 +25,48 @@
   let aImporter = $state(null);      // { json, nb }
   let champFichier;
 
-  function exporter() {
-    const blob = new Blob([stockage.exporter()], { type: 'application/json' });
+  function telecharger(blob, nom) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `muscu-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = nom;
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function exporter() {
+    telecharger(new Blob([stockage.exporter()], { type: 'application/json' }), `muscu-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`);
+  }
+
+  /* ---------- Rappels de séance (.ics) ---------- */
+  const NOM_ICS = 'rappels-muscu.ics';
+  const fichierIcs = (texte) => new File([texte], NOM_ICS, { type: 'text/calendar' });
+  // iPhone / iPad : depuis l'écran d'accueil le téléchargement ne fait rien, et un .ics téléchargé ne s'ouvre pas
+  // dans Calendrier. Le menu de partage marche partout ; Mail est la voie sûre (pièce jointe → « Tout ajouter »).
+  const estIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const viaPartage = estIOS && !!navigator.canShare?.({ files: [fichierIcs('')] });
+  const jours = $derived(d.profil.jours ?? []);
+  let heure = $state(ui.heureRappel);
+  const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  function changerHeure() {
+    if (heureValide(heure)) choisirHeureRappel(heure);
+    else heure = ui.heureRappel; // champ vidé : on remet la dernière heure
+  }
+
+  async function ajouterAgenda() {
+    if (!heureValide(heure)) heure = ui.heureRappel;
+    choisirHeureRappel(heure);
+    const texte = fichierRappels({ jours, heure, duree: d.profil.duree, url: new URL(import.meta.env.BASE_URL, location.href).href });
+    if (viaPartage) {
+      try { await navigator.share({ files: [fichierIcs(texte)] }); return; } catch (e) {
+        if (e?.name === 'AbortError') return; // partage annulé
+      }
+    }
+    telecharger(new Blob([texte], { type: 'text/calendar' }), NOM_ICS);
+    toast('Ouvre le fichier pour l’ajouter à ton agenda');
   }
 
   async function choisirFichier(e) {
@@ -89,6 +122,24 @@
         <dt>Position</dt><dd>Cycle {d.programme.cycle}, semaine {d.programme.semaine} sur 4</dd>
       </dl>
       <Bouton large onclick={() => (refaire = true)}><Icone nom="echange" taille={18} /> Modifier mon programme</Bouton>
+    </section>
+
+    <section class="carte" data-rappels>
+      <h2>Rappels de séance</h2>
+      {#if jours.length}
+        <p class="aide">{majuscule(texteJours(jours))} dans ton agenda, avec une alerte {ALERTE_MIN} min avant.</p>
+        <div class="heure">
+          <label for="reglage-heure">Heure de la séance</label>
+          <input id="reglage-heure" type="time" bind:value={heure} onchange={changerHeure} required />
+        </div>
+        <Bouton large onclick={ajouterAgenda}><Icone nom="calendrier" taille={18} /> Ajouter à mon agenda</Bouton>
+        <p class="aide apres">
+          {#if viaPartage}Dans le menu de partage, choisis Mail et envoie-toi le fichier, puis touche la pièce jointe et «&nbsp;Tout&nbsp;ajouter&nbsp;».{/if}
+          Pour changer d'heure, supprime d'abord l'ancien rappel.
+        </p>
+      {:else}
+        <p class="aide apres">Choisis tes jours d'entraînement dans ton programme pour activer les rappels.</p>
+      {/if}
     </section>
 
     <section class="carte">
@@ -187,6 +238,9 @@
   .aide.apres { margin: 10px 0 0; font-size: var(--t-petit); }
   .poids { display: flex; align-items: center; gap: var(--e-2); color: var(--doux); font-weight: var(--g-fort); }
   .poids input { width: 110px; min-height: 48px; border-radius: var(--r-champ); border: 1px solid var(--bord); background: var(--creux); padding: 0 14px; font-size: var(--t-base); font-weight: var(--g-noir); color: var(--encre); }
+  .heure { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-4); }
+  .heure label { color: var(--doux); font-weight: var(--g-fort); font-size: 14px; }
+  .heure input { min-width: 112px; min-height: 48px; border-radius: var(--r-champ); border: 1px solid var(--bord); background: var(--creux); padding: 0 14px; font: inherit; font-size: var(--t-base); font-weight: var(--g-noir); color: var(--encre); font-variant-numeric: tabular-nums; text-align: center; }
   .pile { display: flex; flex-direction: column; gap: var(--e-2); }
   .texte { margin: -6px 0 18px; color: var(--doux); }
   .version { text-align: center; color: var(--pale); font-size: var(--t-legende); margin-top: var(--e-6); }
