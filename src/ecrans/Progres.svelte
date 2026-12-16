@@ -90,7 +90,7 @@
           <div class="stat"><span class="val"><Nombre valeur={cetteSemaine.volume} format={volumeTexte} /></span><span class="lib">volume semaine</span></div>
         </div>
       {:else if w.id === 'courbe'}
-        <section class="carte">
+        <section class="force heros">
           {#if principal}
             <div class="force-tete">
               <div>
@@ -200,6 +200,9 @@
   .val { font-size: var(--t-titre-2); font-weight: var(--g-noir); letter-spacing: -.03em; }
   .lib { font-size: var(--t-legende); color: var(--doux); font-weight: var(--g-normal); text-align: center; }
 
+  .force { border-radius: var(--r-carte); padding: 18px; margin-top: var(--e-3); }
+  .force .hero.hausse { color: var(--sur-heros); }
+  .force .choix-periode button[aria-pressed='true'] { background: var(--sur-heros); color: var(--heros-2); box-shadow: 0 2px 6px rgba(10, 16, 50, .25); }
   .force-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e-3); margin-bottom: var(--e-2); }
   .force-tete .surtitre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
   .hero { margin: 2px 0 0; font-size: var(--t-chiffre); font-weight: var(--g-noir); letter-spacing: var(--tres-serre); line-height: 1; }

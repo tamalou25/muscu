@@ -22,6 +22,8 @@ const TEXTE = [
   ['sur-inverse', 'inverse'], ['accent-inverse', 'inverse'], ['sur-sombre', 'sombre'],
   ['ok', 'ok-doux'], ['ok', 'carte'], ['record', 'record-doux'], ['record', 'carte'],
   ['danger', 'carte'], ['danger', 'danger-doux'],
+  ['sur-heros', 'heros-1'], ['sur-heros', 'heros-2'], ['sur-heros-doux', 'heros-1'], ['sur-heros-doux', 'heros-2'],
+  ['heros-2', 'sur-heros'],
 ];
 
 describe('thème : contrastes WCAG AA du texte', () => {

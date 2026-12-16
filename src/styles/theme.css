@@ -46,6 +46,12 @@
   --danger-doux: #FDECEA;
   --danger-bord: #F1C7C3;
 
+  /* Cartes « héros » (séance du jour, force) : bleu plein, texte blanc */
+  --heros-1: #2348E0;       /* haut du dégradé         6,8:1 avec sur-heros */
+  --heros-2: #1A36AE;       /* bas du dégradé, texte sur bouton blanc */
+  --sur-heros: #FFFFFF;
+  --sur-heros-doux: #D9E1FF; /* texte secondaire teinté 5,3:1 sur heros-1 */
+
   /* Silhouette musculaire */
   --corps-peau: #ECEBE4;
   --corps-muscle: #DCDBD3;
@@ -111,6 +117,8 @@
     --inverse: #EEF0F4; --sur-inverse: #0E1116; --accent-inverse: #2348E0;
     --sombre: #232833; --sombre-2: #343B48; --sur-sombre: #B4B8C2;
     --ok: #5FD394; --ok-doux: #173426; --record: #F7B866; --record-doux: #33240F;
+  --heros-1: #2B45C8; --heros-2: #1B2B85; --sur-heros: #FFFFFF; --sur-heros-doux: #D9E1FF;
+    --heros-1: #2B45C8; --heros-2: #1B2B85; --sur-heros: #FFFFFF; --sur-heros-doux: #D9E1FF;
     --danger: #FF8A80; --danger-doux: #3A1A18; --danger-bord: #5A2A26;
     --corps-peau: #262B34; --corps-muscle: #353B47; --corps-trait: #3E4552;
     --niv-1: #1C3A2A; --niv-2: #225A3B; --niv-3: #2E8152; --niv-4: #43A86B; --niv-5: #5FD394;
@@ -129,6 +137,7 @@
   --inverse: #EEF0F4; --sur-inverse: #0E1116; --accent-inverse: #2348E0;
   --sombre: #232833; --sombre-2: #343B48; --sur-sombre: #B4B8C2;
   --ok: #5FD394; --ok-doux: #173426; --record: #F7B866; --record-doux: #33240F;
+  --heros-1: #2B45C8; --heros-2: #1B2B85; --sur-heros: #FFFFFF; --sur-heros-doux: #D9E1FF;
   --danger: #FF8A80; --danger-doux: #3A1A18; --danger-bord: #5A2A26;
   --corps-peau: #262B34; --corps-muscle: #353B47; --corps-trait: #3E4552;
   --niv-1: #1C3A2A; --niv-2: #225A3B; --niv-3: #2E8152; --niv-4: #43A86B; --niv-5: #5FD394;
@@ -161,6 +170,14 @@ a { color: var(--accent); }
 .surtitre { margin: 0; font-size: var(--t-petit); font-weight: var(--g-fort); color: var(--doux); }
 .surtitre::first-letter { text-transform: uppercase; }
 .titre-ecran { font-size: var(--t-titre-1); font-weight: var(--g-noir); letter-spacing: -.03em; line-height: 1.1; }
+/* Carte héros : un seul aplat de bleu par écran. Les jetons sont redéfinis dedans pour que les composants (courbe, boutons ronds) passent en blanc. */
+.heros {
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .16), transparent 55%), linear-gradient(160deg, var(--heros-1), var(--heros-2));
+  color: var(--sur-heros);
+  box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--heros-2) 75%, transparent), 0 2px 6px rgba(18, 20, 23, .08);
+  --accent: var(--sur-heros); --encre: var(--sur-heros); --doux: var(--sur-heros-doux); --pale: var(--sur-heros-doux);
+  --carte: var(--heros-1); --creux: rgba(255, 255, 255, .14); --bord: rgba(255, 255, 255, .32); --bord-doux: rgba(255, 255, 255, .16);
+}
 .appuyable { transition: transform var(--d-rapide) var(--courbe-sortie), background-color var(--d-rapide) ease; }
 .appuyable:active { transform: var(--appui); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
