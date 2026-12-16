@@ -13,6 +13,8 @@
   import Annee from '../composants/Annee.svelte';
   import Bouton from '../composants/Bouton.svelte';
   import FeuillePersonnaliser from '../composants/FeuillePersonnaliser.svelte';
+  import CarteObjectifs from '../composants/CarteObjectifs.svelte';
+  import FeuilleObjectif from '../composants/FeuilleObjectif.svelte';
 
   const d = $derived(etat.d);
   const semaines = $derived(volumeParSemaine(d.seances, new Date(), 8));
@@ -54,6 +56,7 @@
   const nomDe = (id) => { const s = d.seances.find((x) => x.id === id); return s ? nomSeance(d, s.type) : 'Séance'; };
 
   let personnaliser = $state(false);
+  let objectif = $state({ ouverte: false, choisi: null });
   const blocs = $derived(widgets('progres').filter((w) => w.visible));
 </script>
 
@@ -108,6 +111,8 @@
             <p class="petit-vide">La courbe apparaît quand un exercice a été fait 2 fois.</p>
           {/if}
         </section>
+      {:else if w.id === 'objectifs'}
+        <CarteObjectifs onnouveau={() => (objectif = { ouverte: true, choisi: null })} onmodifier={(o) => (objectif = { ouverte: true, choisi: o })} />
       {:else if w.id === 'annee'}
         <section class="carte" data-annee>
           <div class="titre-carte">
@@ -171,6 +176,7 @@
   {/if}
 </div>
 
+<FeuilleObjectif ouverte={objectif.ouverte} objectif={objectif.choisi} onfermer={() => (objectif = { ...objectif, ouverte: false })} />
 <FeuillePersonnaliser onglet="progres" titre="Personnaliser l'écran" ouverte={personnaliser} onfermer={() => (personnaliser = false)} />
 
 <style>

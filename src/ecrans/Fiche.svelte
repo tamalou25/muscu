@@ -8,6 +8,10 @@
   import Photo from '../composants/Photo.svelte';
   import Courbe from '../composants/Courbe.svelte';
   import EnTete from '../composants/EnTete.svelte';
+  import LigneObjectif from '../composants/LigneObjectif.svelte';
+  import FeuilleObjectif from '../composants/FeuilleObjectif.svelte';
+  import Icone from '../composants/Icone.svelte';
+  import { atteintLe } from '../lib/objectifs.js';
 
   let { id } = $props();
   const ex = $derived(PAR_ID.get(id));
@@ -19,6 +23,9 @@
   const max = $derived(ex && !enReps ? maxCourant(seances, id) : null);
   const historique = $derived(ex ? seancesDe(seances, id).slice(0, 6) : []);
   const faisable = $derived(ex ? isFaisable(ex, etat.d.profil?.materiel ?? []) : false);
+  const objectifs = $derived((etat.d.objectifs ?? []).filter((o) => o.exId === id));
+  const ouvert = $derived(objectifs.some((o) => !atteintLe(seances, o)));
+  let feuille = $state({ ouverte: false, choisi: null });
 </script>
 
 <div class="ecran" data-ecran="fiche">
@@ -61,6 +68,16 @@
       {/if}
     </section>
 
+    <section class="carte" data-objectif-fiche>
+      <h2>{objectifs.length > 1 ? 'Objectifs' : 'Objectif'}</h2>
+      {#each objectifs as o (o.id)}
+        <LigneObjectif objectif={o} {ex} {seances} avecNom={false} onmodifier={() => (feuille = { ouverte: true, choisi: o })} />
+      {/each}
+      {#if !ouvert}
+        <button class="fixer" onclick={() => (feuille = { ouverte: true, choisi: null })}><Icone nom="cible" taille={18} /> Fixer un objectif</button>
+      {/if}
+    </section>
+
     {#if historique.length}
       <section class="carte">
         <h2>Dernières séances</h2>
@@ -74,6 +91,10 @@
     {/if}
   {/if}
 </div>
+
+{#if ex}
+  <FeuilleObjectif ouverte={feuille.ouverte} objectif={feuille.choisi} exId={id} onfermer={() => (feuille = { ...feuille, ouverte: false })} />
+{/if}
 
 <style>
   .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -93,4 +114,8 @@
   .hist { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--bord-doux); font-size: 14px; align-items: baseline; }
   .date { width: 88px; flex: none; color: var(--doux); font-weight: 600; font-size: 13px; }
   .series { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fixer { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: var(--e-2); border: 1.5px dashed var(--accent-clair); border-radius: var(--r-champ); background: var(--accent-doux); color: var(--accent-fort); font-weight: var(--g-noir); transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .fixer:active { transform: var(--appui); }
+  [data-objectif-fiche] h2 { margin-bottom: 2px; }
+  .fixer { margin-top: var(--e-2); }
 </style>

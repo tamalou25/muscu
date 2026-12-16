@@ -48,6 +48,16 @@
         </ul>
       </section>
     {/if}
+    {#if r.objectifs?.length}
+      <section class="carte objectifs" data-recap-objectifs>
+        <h2><Icone nom="cible" /> {r.objectifs.length > 1 ? `${r.objectifs.length} objectifs atteints` : 'Objectif atteint'}</h2>
+        <ul>
+          {#each r.objectifs as o, i}
+            <li style="animation-delay: {480 + i * 80}ms">{PAR_ID.get(o.exId)?.nom ?? o.exId} <span>{o.poids ? `${nombre(o.poids)} kg × ${o.reps}` : `${o.reps} reps`}</span></li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
     <p class="note">Les charges de la prochaine séance sont déjà calculées à partir de ce que tu viens de faire.</p>
 
     <div class="bas">
@@ -74,6 +84,10 @@
   .records h2 { font-size: var(--t-sous-titre); font-weight: var(--g-noir); display: flex; gap: var(--e-2); align-items: center; color: var(--record); }
   ul { margin: 10px 0 0; padding: 0; list-style: none; }
   li { padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--record) 18%, transparent); font-weight: var(--g-fort); animation: monte var(--d-moyen) var(--courbe-sortie) both; }
+  .objectifs { background: var(--ok-doux); box-shadow: none; animation: monte var(--d-lent) var(--courbe-sortie) 420ms both; }
+  .objectifs h2 { font-size: var(--t-sous-titre); font-weight: var(--g-noir); display: flex; gap: var(--e-2); align-items: center; color: var(--ok); }
+  .objectifs li { display: flex; justify-content: space-between; gap: var(--e-3); border-top-color: color-mix(in srgb, var(--ok) 18%, transparent); }
+  .objectifs li span { color: var(--ok); font-weight: var(--g-noir); white-space: nowrap; }
   .note { margin: var(--e-5) var(--e-1) 0; color: var(--doux); font-size: 14px; text-align: center; line-height: 1.5; }
   .bas { margin-top: 28px; }
 </style>

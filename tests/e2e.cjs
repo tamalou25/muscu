@@ -6,7 +6,7 @@ const assert = require('assert/strict');
 
 const RACINE = path.join(__dirname, '..');
 const URL_APP = 'http://localhost:4173/muscu/';
-const ETAPES = (process.env.ETAPES || 'questionnaire,seance,ecrans,migration,affichage').split(',');
+const ETAPES = (process.env.ETAPES || 'questionnaire,seance,ecrans,objectifs,migration,affichage').split(',');
 
 async function nouveauContexte(browser, options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
@@ -152,6 +152,67 @@ const scenarios = {
     await page.getByRole('dialog').getByRole('button', { name: 'Importer' }).click();
     await page.getByText('Import réussi').waitFor();
     assert.equal(await page.locator('input[type="file"]').inputValue(), '');
+    await ctx.close();
+    assert.deepEqual(erreurs, []);
+  },
+
+  async objectifs(browser) {
+    const { ctx, page, erreurs } = await nouveauContexte(browser);
+    await questionnaire(page);
+    // Historique : chaque exercice fait 2 fois, 22 kg × 12 au mieux (12 reps au poids du corps)
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v2'));
+      const jour = (n) => new Date(Date.now() - n * 86400000).toISOString();
+      d.programme.seances.forEach((s, k) => {
+        for (const [n, poids] of [[12 - k, 20], [5 - k, 22]]) {
+          d.seances.push({ id: 'o' + k + n, date: jour(n), type: s.cle, programme: { cycle: 1, semaine: 1 },
+            exercices: s.exercices.map((exId) => ({ exId, test: false, rir: 1, series: [{ poids, reps: 12 }, { poids, reps: 12 }] })) });
+        }
+      });
+      d.programme.semaine = 2; d.programme.index = 0;
+      localStorage.setItem('muscu.v2', JSON.stringify(d));
+    });
+    await page.reload();
+
+    // Progrès : un objectif déjà réussi est refusé, puis on fixe 24 kg × 10 (ou 14 reps)
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    const carte = page.locator('[data-objectifs]');
+    await carte.getByRole('button', { name: 'Fixer un objectif' }).click();
+    const feuille = page.locator('[data-feuille-objectif]');
+    await feuille.waitFor();
+    const sansKg = (await feuille.locator('input.o-poids').count()) === 0;
+    if (!sansKg) await feuille.locator('input.o-poids').fill('20');
+    await feuille.locator('input.o-reps').fill('12');
+    await feuille.getByRole('alert').getByText(/Déjà réussi/).waitFor();
+    await page.getByRole('button', { name: 'Enregistrer l’objectif' }).click();
+    assert.equal(await feuille.isVisible(), true, 'objectif déjà réussi : la feuille reste ouverte');
+    if (!sansKg) await feuille.locator('input.o-poids').fill('24');
+    await feuille.locator('input.o-reps').fill(sansKg ? '14' : '10');
+    await page.getByRole('button', { name: 'Enregistrer l’objectif' }).click();
+    await carte.locator('[data-objectif]').waitFor();
+    assert.match(await carte.locator('[data-objectif]').innerText(), sansKg ? /14 reps/ : /24 kg × 10/);
+
+    // Séance : la première série bat le record et atteint l'objectif, tout de suite
+    await page.getByRole('link', { name: 'Accueil' }).click();
+    await page.getByRole('button', { name: /Commencer la séance/ }).click();
+    await page.locator('[data-ecran="seance"]').waitFor();
+    await serie(page, sansKg ? null : 24, sansKg ? 14 : 12);
+    await page.locator('.carte-active [data-record-direct]').waitFor();
+    await page.locator('.toast', { hasText: /^Nouveau record : / }).waitFor();
+    await page.locator('.toast', { hasText: /^Objectif atteint : / }).waitFor();
+    // Annuler la série retire le record
+    await page.locator('.carte-active button.valider').first().click();
+    assert.equal(await page.locator('.carte-active [data-record-direct]').count(), 0);
+    await serie(page, sansKg ? null : 24, sansKg ? 14 : 12);
+    await passerRepos(page);
+
+    // Récap : l'objectif atteint est listé ; Progrès le range dans « atteints »
+    await page.getByRole('button', { name: 'Terminer la séance' }).click();
+    await page.getByRole('button', { name: 'Terminer et enregistrer' }).click();
+    await page.locator('[data-recap-objectifs]').waitFor();
+    await page.getByRole('button', { name: "Retour à l'accueil" }).click();
+    await page.getByRole('link', { name: 'Progrès' }).click();
+    await carte.getByRole('button', { name: /1 atteint/ }).waitFor();
     await ctx.close();
     assert.deepEqual(erreurs, []);
   },

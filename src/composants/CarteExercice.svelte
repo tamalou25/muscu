@@ -6,7 +6,7 @@
   import { texteConsigne } from '../lib/format.js';
 
   /** Carte d'un exercice de la séance : développée si active, repliée sinon. */
-  let { x, ex, numero, active, fini, sansPoids = false, derniere = null, onactiver, onpoids, onreps, onvalider, onajouter } = $props();
+  let { x, ex, numero, active, fini, sansPoids = false, derniere = null, recordIndex = -1, texteRecord = null, onactiver, onpoids, onreps, onvalider, onajouter } = $props();
   const p = $derived(x.prescription);
   const test = $derived(p.mode === 'test');
   const faites = $derived(x.series.filter((s) => s.fait).length);
@@ -38,7 +38,7 @@
     <div class="series">
       {#each x.series as s, j (j)}
         <div transition:slide={{ duration: duree(200) }}>
-          <LigneSerie numero={j + 1} serie={s} {sansPoids} repsVisees={visees(s)} courante={j === courante}
+          <LigneSerie numero={j + 1} serie={s} {sansPoids} repsVisees={visees(s)} courante={j === courante} record={j === recordIndex ? texteRecord : null}
             onpoids={(v) => onpoids(j, v)} onreps={(v) => onreps(j, v)} onvalider={() => onvalider(j)} />
         </div>
       {/each}
@@ -54,6 +54,7 @@
       <strong>{ex.nom}</strong>
       <span class="consigne">{test ? 'Séance test' : texteConsigne(p)}{faites ? ` · ${faites} faite${faites > 1 ? 's' : ''}` : ''}</span>
     </span>
+    {#if recordIndex >= 0}<span class="trophee" role="img" aria-label="Nouveau record"><Icone nom="trophee" taille={16} /></span>{/if}
     <Icone nom="suivant" />
   </button>
 {/if}
@@ -79,4 +80,5 @@
   .repliee .numero.ok { background: var(--ok); color: var(--carte); }
   .repliee strong { color: var(--encre); font-size: 15.5px; font-weight: var(--g-fort); }
   .repliee.fini strong { color: var(--doux); }
+  .trophee { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--record-doux); color: var(--record); display: flex; align-items: center; justify-content: center; }
 </style>

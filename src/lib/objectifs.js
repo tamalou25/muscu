@@ -31,19 +31,25 @@ export function atteintLe(seances, o) {
   return s ? s.date : null;
 }
 
-/** Rapport (0 à 1) entre la meilleure série de l'historique et l'objectif, et cette meilleure série. */
-export function progression(seances, o, ex) {
+/** Meilleure série de l'historique d'un exercice ({ poids, reps, date }, la première en cas d'égalité), ou null. */
+export function meilleureSerie(seances, ex) {
   let meilleure = null;
   let v = -Infinity;
-  for (const s of seancesDe(seances, o.exId).reverse()) {
-    for (const r of exoDans(s, o.exId).series) {
+  for (const s of seancesDe(seances, ex.id).reverse()) {
+    for (const r of exoDans(s, ex.id).series) {
       const x = valeurSerie(ex, r);
       if (x !== null && x > v) { v = x; meilleure = { poids: r.poids, reps: r.reps, date: s.date }; }
     }
   }
+  return meilleure;
+}
+
+/** Rapport (0 à 1) entre la meilleure série de l'historique et l'objectif, et cette meilleure série. */
+export function progression(seances, o, ex) {
+  const meilleure = meilleureSerie(seances, ex);
   if (atteintLe(seances, o)) return { ratio: 1, meilleure };
   if (!meilleure) return { ratio: 0, meilleure: null };
-  return { ratio: Math.min(0.99, v / valeurSerie(ex, o)), meilleure };
+  return { ratio: Math.min(0.99, valeurSerie(ex, meilleure) / valeurSerie(ex, o)), meilleure };
 }
 
 /**
