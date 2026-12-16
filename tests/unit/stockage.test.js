@@ -56,6 +56,7 @@ test('imports refusés, données intactes', () => {
     bad((d) => { d.profil.materiel = ['laser']; }),
     bad((d) => { d.profil.duree = 50; }),
     bad((d) => { d.profil.jours = [7]; }),
+    bad((d) => { d.profil.poidsCorps = 5; }),
     bad((d) => { d.seances = [{ ...v1.seances[0], programme: null, exercices: [{ exId: 'pompes', test: false, rir: null, series: [{ poids: -1, reps: 3 }] }] }]; }),
   ];
   for (const json of cas) {

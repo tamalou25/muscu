@@ -120,3 +120,11 @@ test('terminer sans objectifs (anciennes données) : liste vide', () => {
   toutFaire(d);
   expect(A.terminerSeance(d, lundi).recap.objectifs).toEqual([]);
 });
+
+test('refaire le programme garde le poids de corps', () => {
+  const d = vide();
+  A.configurer(d, profil, zero);
+  d.profil.poidsCorps = 62;
+  A.configurer(d, { ...profil, duree: 60 }, zero);
+  expect(d.profil.poidsCorps).toBe(62);
+});

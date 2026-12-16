@@ -31,6 +31,7 @@ function erreurProfil(p) {
   if (p.jours !== null && (!Array.isArray(p.jours) || !p.jours.every((j) => Number.isInteger(j) && j >= 0 && j <= 6))) return 'Jours d\'entraînement invalides.';
   if (p.duree !== null && ![30, 45, 60, 75].includes(p.duree)) return 'Durée de séance invalide.';
   if (!(Number.isInteger(p.repos) && p.repos >= 15 && p.repos <= 600)) return 'Temps de repos invalide.';
+  if (p.poidsCorps != null && !(typeof p.poidsCorps === 'number' && p.poidsCorps >= 30 && p.poidsCorps <= 250)) return 'Poids de corps invalide.';
   return null;
 }
 
