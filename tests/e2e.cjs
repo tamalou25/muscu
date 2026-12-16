@@ -6,7 +6,7 @@ const assert = require('assert/strict');
 
 const RACINE = path.join(__dirname, '..');
 const URL_APP = 'http://localhost:4173/muscu/';
-const ETAPES = (process.env.ETAPES || 'questionnaire,seance,ecrans,objectifs,migration,affichage,rappels').split(',');
+const ETAPES = (process.env.ETAPES || 'questionnaire,seance,repos-sans-photo,ecrans,objectifs,migration,affichage,rappels').split(',');
 
 async function nouveauContexte(browser, options = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
@@ -106,6 +106,31 @@ const scenarios = {
     assert.deepEqual(erreurs, []);
   },
 
+
+  async 'repos-sans-photo'(browser) {
+    // Exercice sans photo : la tuile vidéo remplace la photo dans le bandeau de repos
+    const { page, erreurs } = await nouveauContexte(browser);
+    await questionnaire(page);
+    await page.getByRole('button', { name: /Commencer la séance/ }).click();
+    await page.locator('[data-ecran="seance"] .carte-active').waitFor();
+    await page.evaluate(() => {
+      const d = JSON.parse(localStorage.getItem('muscu.v2'));
+      // 1er exercice au poids du corps (test en une série), puis l'exercice sans photo
+      d.brouillon.exercices[0].exId = 'pompes';
+      d.brouillon.exercices[1].exId = 'pompes-archer';
+      localStorage.setItem('muscu.v2', JSON.stringify(d));
+    });
+    await page.reload();
+    await page.locator('.carte-active').getByText('Pompes', { exact: true }).waitFor();
+    await serie(page, null, 12);
+    const bandeau = page.getByRole('timer');
+    await bandeau.locator('.tuile-video').waitFor();
+    assert.equal(await bandeau.locator('[data-photo-animee]').count(), 0);
+    assert.equal(await bandeau.getByRole('link', { name: 'Voir en vidéo' }).count(), 1, 'un seul lien vidéo');
+    assert.equal(await bandeau.getByRole('link', { name: 'Voir en vidéo' }).getAttribute('href'),
+      `https://www.youtube.com/results?search_query=${encodeURIComponent('Pompes archer technique')}`);
+    assert.deepEqual(erreurs, []);
+  },
 
   async ecrans(browser) {
     const { ctx, page, erreurs } = await nouveauContexte(browser);

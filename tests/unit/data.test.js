@@ -41,3 +41,10 @@ test('au moins 3 exercices au poids du corps par muscle (sauf avant-bras)', () =
     assert.ok(n >= 3, `${key}: ${n}`);
   }
 });
+
+test('photos : au plus 19 exercices sans photo, aucun dossier connu comme vide', () => {
+  // Vérifié le 16/12/2026 sur free-exercise-db : ces dossiers n'ont aucune image (404).
+  const vides = new Set(['Kettlebell_Overhead_Triceps_Extension', 'Kettlebell_Halo_With_Overhead_Extension']);
+  for (const e of EXERCISES) assert.ok(!vides.has(e.image), `${e.id}: photo absente de la source`);
+  assert.ok(EXERCISES.filter(e => !e.image).length <= 19);
+});

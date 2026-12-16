@@ -64,13 +64,21 @@
         <div class="ensuite">
           {#if prochain.ex.image}
             <PhotoAnimee image={prochain.ex.image} alt={prochain.ex.nom} />
+          {:else}
+            <!-- Pas de photo pour cet exercice : la vidéo prend sa place -->
+            <a class="tuile-video" href={urlVideo(prochain.ex.nom)} target="_blank" rel="noopener noreferrer" aria-label="Voir en vidéo">
+              <span class="rond-lecture"><Icone nom="lecture" taille={20} /></span>
+              Vidéo
+            </a>
           {/if}
           <div class="quoi">
             <span class="etiquette">Ensuite · {prochain.libelle}</span>
             <strong>{prochain.ex.nom}</strong>
-            <a class="video" href={urlVideo(prochain.ex.nom)} target="_blank" rel="noopener noreferrer">
-              <Icone nom="lecture" taille={14} /> Voir en vidéo
-            </a>
+            {#if prochain.ex.image}
+              <a class="video" href={urlVideo(prochain.ex.nom)} target="_blank" rel="noopener noreferrer">
+                <Icone nom="lecture" taille={14} /> Voir en vidéo
+              </a>
+            {/if}
           </div>
         </div>
         {#if consignes.length}
@@ -140,6 +148,9 @@
   .quoi strong { font-size: 17px; font-weight: var(--g-noir); letter-spacing: -.01em; line-height: 1.2; }
   .video { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; min-height: 32px; padding: 0 12px; border-radius: var(--r-pilule); background: var(--sombre-2); color: #fff; font-size: var(--t-petit); font-weight: var(--g-fort); text-decoration: none; }
   .video:active { transform: scale(.96); }
+  .tuile-video { width: 72px; aspect-ratio: 1; flex: none; border-radius: var(--r-champ); background: var(--accent); color: var(--sur-accent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: var(--t-legende); font-weight: var(--g-noir); text-decoration: none; transition: transform var(--d-rapide) var(--courbe-sortie); }
+  .tuile-video:active { transform: scale(.94); }
+  .rond-lecture { width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, currentColor 18%, transparent); display: flex; align-items: center; justify-content: center; padding-left: 2px; }
   .conseil { width: 100%; margin-top: var(--e-3); min-height: 56px; padding: 10px var(--e-3); display: flex; align-items: center; gap: var(--e-3); text-align: left; background: var(--sombre-2); color: #fff; font-size: var(--t-petit); font-weight: var(--g-fort); line-height: 1.35; }
   .conseil:active { transform: scale(.98); }
   .ampoule { flex: none; color: var(--accent-clair); display: flex; }
